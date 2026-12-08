@@ -1,0 +1,21 @@
+# Deney matrisi. run_experiments.py bu dosyayı okur; sonucu olan kombinasyonları atlar.
+altin_test: data/processed/golden_test.jsonl
+
+deneyler:
+  D1:     {train: data/splits/D1_train.jsonl,      val: data/splits/D1_val.jsonl}
+  D2:     {train: data/splits/D2_train.jsonl,      val: data/splits/D2_val.jsonl}
+  D3:     {train: data/splits/D3_train.jsonl,      val: data/splits/D3_val.jsonl}
+  D4:     {train: data/splits/D4_train.jsonl,      val: data/splits/D4_val.jsonl}
+  D5_25:  {train: data/splits/D5_train_25.jsonl,   val: data/splits/D3_val.jsonl}
+  D5_50:  {train: data/splits/D5_train_50.jsonl,   val: data/splits/D3_val.jsonl}
+  D5_100: {train: data/splits/D5_train_100.jsonl,  val: data/splits/D3_val.jsonl}
+
+modeller:
+  tfidf:        {tip: tfidf}
+  berturk_full: {tip: transformer, model_name: dbmdz/bert-base-turkish-cased}
+  berturk_lora: {tip: transformer, model_name: dbmdz/bert-base-turkish-cased, lora: true}
+  xlmr_full:    {tip: transformer, model_name: xlm-roberta-base}
+
+matris:
+  - {deneyler: [D1, D2, D3, D4], modeller: [tfidf, berturk_full, berturk_lora, xlmr_full]}
+  - {deneyler: [D5_25, D5_50, D5_100], modeller: [tfidf, berturk_full]}

@@ -1,0 +1,189 @@
+"""Tüm kaynakları kontrat şemasına çevirir ve normalize eder.
+
+Alt komutlar:
+  synth  — data/raw/synth/** ham JSONL + scenarios.csv → sentetik kayıtlar
+  table  — dış CSV/TSV/JSONL veri setleri (OLTA-TR, UCI, TurkishSMSCollection)
+  real   — Bircan'ın elle etiketlediği gerçek veri tablosu (CSV)
+
+Atılan / sorunlu kayıtlar data/reports/temizlik_raporu.jsonl dosyasına yazılır.
+
+Örnekler:
+  python scripts/preprocess.py synth --out data/interim/synth_clean.jsonl
+  python scripts/preprocess.py table --input data/raw/olta_tr/olta_tr.csv --kaynak olta_tr \
+      --metin-sutun body --etiket-sutun label --pozitif phishing --konu-sutun subject --kanal email \
+      --out data/processed/olta_tr.jsonl
+  python scripts/preprocess.py table --input data/raw/uci/trspam.csv --kaynak uci_spam \
+      --metin-sutun text --etiket-sutun classification --pozitif spam --kanal email \
+      --spam-incelemeye --out data/interim/uci_ham.jsonl
+  python scripts/preprocess.py real --input data/raw/real/etiketleme.csv --out data/interim/real.jsonl
+"""
+import argparse
+import csv
+import datetime as dt
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from normalize import normalize
+from schema import (ID_ONEK, IZINLI, YER_TUTUCULAR, kayit_olustur, uzunluk_hesapla,
+                    yaz_jsonl)
+
+RAPOR = Path("data/reports/temizlik_raporu.jsonl")
+BUGUN = dt.date.today().isoformat()
+
+
+def raporla(kaynak, kimlik, sebep, metin):
+    RAPOR.parent.mkdir(parents=True, exist_ok=True)
+    with open(RAPOR, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"kaynak": kaynak, "kimlik": kimlik, "sebep": sebep,
+                            "metin": (metin or "")[:300]}, ensure_ascii=False) + "\n")
+
+
+def tablo_oku(yol):
+    yol = str(yol)
+    if yol.endswith(".jsonl"):
+        return pd.read_json(yol, lines=True)
+    if yol.endswith(".json"):
+        return pd.read_json(yol)
+    sep = "\t" if yol.endswith(".tsv") else None
+    return pd.read_csv(yol, sep=sep, engine="python", encoding="utf-8")
+
+
+# ---------- sentetik ----------
+def synth(a):
+    with open(a.senaryolar, encoding="utf-8") as f:
+        senaryo = {s["senaryo_id"]: s for s in csv.DictReader(f)}
+    cikti, atilan, sayac = [], 0, 0
+    for dosya in sorted(Path(a.raw_dir).rglob("*.jsonl")):
+        for no, satir in enumerate(open(dosya, encoding="utf-8"), 1):
+            ham = json.loads(satir)
+            s = senaryo.get(ham["senaryo_id"])
+            kimlik = f"{dosya.name}:{no}"
+            if s is None:
+                raporla("sentetik", kimlik, "bilinmeyen_senaryo", ham.get("metin")); atilan += 1; continue
+            konu, metin, sorunlar = normalize(ham.get("konu"), ham.get("metin"), sentetik=True,
+                                              izinli=YER_TUTUCULAR)
+            if s["kanal"] == "sms":
+                konu = None
+                if len(metin) > 320:
+                    sorunlar.append("sms_cok_uzun")
+            if sorunlar:
+                raporla("sentetik", kimlik, ";".join(sorunlar), metin); atilan += 1; continue
+            etiket = int(ham["etiket"])
+            sayac += 1
+            cikti.append(kayit_olustur(
+                id=f"SYN-{sayac:06d}", konu=konu, metin=metin, etiket=etiket, kanal=s["kanal"],
+                kurum=s["kurum"], taktik=s["taktik"] if etiket == 1 else "bilgilendirme",
+                mesaj_turu=ham.get("mesaj_turu") if etiket == 0 else None,
+                kaynak="sentetik", ureten_model=ham["ureten_model"], senaryo_id=s["senaryo_id"],
+                uzunluk=uzunluk_hesapla(metin, s["kanal"]), dil_kalitesi=s["dil_kalitesi"],
+                ton=s["ton"], link_var="[LINK]" in metin, elle_kontrol=False,
+                olusturma_tarihi=ham.get("olusturma_tarihi") or BUGUN, **{"not": None}))
+    yaz_jsonl(cikti, a.out)
+    print(f"sentetik: {len(cikti)} kayıt yazıldı, {atilan} kayıt atıldı → {a.out}")
+
+
+# ---------- dış veri setleri ----------
+def table(a):
+    df = tablo_oku(a.input)
+    pozitif = {p.strip().lower() for p in a.pozitif.split(",")}
+    onek = ID_ONEK[a.kaynak]
+    cikti, inceleme, atilan = [], [], 0
+    for i, r in df.iterrows():
+        etiket = 1 if str(r[a.etiket_sutun]).strip().lower() in pozitif else 0
+        konu_ham = r[a.konu_sutun] if a.konu_sutun and pd.notna(r[a.konu_sutun]) else None
+        metin_ham = str(r[a.metin_sutun]) if pd.notna(r[a.metin_sutun]) else ""
+        konu, metin, sorunlar = normalize(konu_ham, metin_ham, sentetik=(a.kaynak == "olta_tr"),
+                                          izinli=YER_TUTUCULAR)
+        if sorunlar:
+            raporla(a.kaynak, f"satir{i}", ";".join(sorunlar), metin); atilan += 1; continue
+        kayit = kayit_olustur(
+            id=f"{onek}-{len(cikti) + len(inceleme) + 1:06d}", konu=konu if a.kanal == "email" else None,
+            metin=metin, etiket=etiket, kanal=a.kanal, kurum="diger",
+            taktik="bilgilendirme" if etiket == 0 else "bilinmiyor", mesaj_turu=None,
+            kaynak=a.kaynak, ureten_model="olta_tr" if a.kaynak == "olta_tr" else "insan",
+            senaryo_id=None, uzunluk=uzunluk_hesapla(metin, a.kanal), dil_kalitesi="bilinmiyor",
+            ton="bilinmiyor", link_var="[LINK]" in metin, elle_kontrol=False,
+            olusturma_tarihi=BUGUN, **{"not": None})
+        # UCI/SMS'deki "spam" çoğunlukla reklamdır, oltalama değildir:
+        # bu satırlar elle incelemeye gider; oltalama olanlar real tablosuna taşınır.
+        if etiket == 1 and a.spam_incelemeye:
+            inceleme.append(kayit)
+        else:
+            cikti.append(kayit)
+    yaz_jsonl(cikti, a.out)
+    print(f"{a.kaynak}: {len(cikti)} kayıt yazıldı, {atilan} kayıt atıldı → {a.out}")
+    if inceleme:
+        yol = Path("data/interim") / f"{a.kaynak}_spam_inceleme.csv"
+        yol.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(inceleme)[["id", "konu", "metin"]].assign(oltalama_mi="").to_csv(
+            yol, index=False, encoding="utf-8")
+        print(f"{len(inceleme)} spam satırı elle incelemeye → {yol}")
+
+
+# ---------- gerçek veri ----------
+GERCEK_SUTUNLAR = ["konu", "metin", "etiket", "kanal", "kurum", "taktik",
+                   "dil_kalitesi", "ton", "mesaj_turu", "not"]
+
+
+def real(a):
+    df = tablo_oku(a.input)
+    eksik = [c for c in ["metin", "etiket", "kanal", "kurum", "taktik", "dil_kalitesi", "ton"]
+             if c not in df.columns]
+    if eksik:
+        raise SystemExit(f"Etiketleme tablosunda eksik sütun: {eksik}")
+    cikti, atilan = [], 0
+    for i, r in df.iterrows():
+        g = {c: (r[c] if c in df.columns and pd.notna(r[c]) else None) for c in GERCEK_SUTUNLAR}
+        konu, metin, sorunlar = normalize(g["konu"], str(g["metin"] or ""), izinli=YER_TUTUCULAR)
+        degerler = {"kanal": g["kanal"], "kurum": g["kurum"], "taktik": g["taktik"],
+                    "dil_kalitesi": g["dil_kalitesi"], "ton": g["ton"]}
+        for alan, deger in degerler.items():
+            if deger not in IZINLI[alan] or deger == "bilinmiyor":
+                sorunlar.append(f"{alan}={deger}")
+        if sorunlar:
+            raporla("gercek", f"satir{i + 2}", ";".join(sorunlar), metin); atilan += 1; continue
+        etiket = int(g["etiket"])
+        cikti.append(kayit_olustur(
+            id=f"REAL-{len(cikti) + 1:06d}", konu=konu if g["kanal"] == "email" else None,
+            metin=metin, etiket=etiket, kanal=g["kanal"], kurum=g["kurum"],
+            taktik=g["taktik"] if etiket == 1 else "bilgilendirme", mesaj_turu=g["mesaj_turu"],
+            kaynak="gercek", ureten_model="insan", senaryo_id=None,
+            uzunluk=uzunluk_hesapla(metin, g["kanal"]), dil_kalitesi=g["dil_kalitesi"],
+            ton=g["ton"], link_var="[LINK]" in metin, elle_kontrol=True,
+            olusturma_tarihi=BUGUN, **{"not": g["not"]}))
+    yaz_jsonl(cikti, a.out)
+    print(f"gerçek: {len(cikti)} kayıt yazıldı, {atilan} satır hatalı (rapora bakın) → {a.out}")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    alt = p.add_subparsers(dest="komut", required=True)
+
+    s = alt.add_parser("synth")
+    s.add_argument("--raw-dir", default="data/raw/synth")
+    s.add_argument("--senaryolar", default="data/scenarios.csv")
+    s.add_argument("--out", default="data/interim/synth_clean.jsonl")
+
+    t = alt.add_parser("table")
+    t.add_argument("--input", required=True)
+    t.add_argument("--kaynak", required=True, choices=["olta_tr", "uci_spam", "turkish_sms"])
+    t.add_argument("--metin-sutun", required=True)
+    t.add_argument("--etiket-sutun", required=True)
+    t.add_argument("--pozitif", required=True, help="pozitif etiket değerleri, virgülle")
+    t.add_argument("--konu-sutun", default=None)
+    t.add_argument("--kanal", required=True, choices=["email", "sms"])
+    t.add_argument("--spam-incelemeye", action="store_true")
+    t.add_argument("--out", required=True)
+
+    r = alt.add_parser("real")
+    r.add_argument("--input", required=True)
+    r.add_argument("--out", default="data/interim/real.jsonl")
+
+    a = p.parse_args()
+    {"synth": synth, "table": table, "real": real}[a.komut](a)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,20 @@
+# Veri depoya girmez; ekip içinde Drive üzerinden paylaşılır (Veri Kontratı)
+data/raw/
+data/interim/
+data/processed/
+data/splits/
+data/scenarios.csv
+!data/**/.gitkeep
+
+# Gizli anahtarlar
+.env
+
+# Eğitim çıktıları
+models/
+predictions/
+results/explanations/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
