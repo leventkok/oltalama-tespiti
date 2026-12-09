@@ -11,6 +11,8 @@ Kullanım (Colab T4):
   python src/train_transformer.py --deney D3 ... --etiket xlmr_full --model-name xlm-roberta-base
 """
 import argparse
+import inspect
+import math
 import time
 
 import numpy as np
@@ -22,6 +24,19 @@ from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
 
 from data import altin_test_yukle, oku_jsonl, xy, yaz_jsonl
 from metrics import hesapla, sonuc_yaz, tahmin_kayitlari
+
+
+def egitim_argumanlari(**kw):
+    """transformers sürümleri arasında parametre adları değişiyor (ör. v5'te warmup_ratio kalktı,
+    eski sürümlerde eval_strategy yerine evaluation_strategy vardı). Kurulu sürümün tanımadığı
+    parametreler atlanır ve ekrana yazılır."""
+    gecerli = set(inspect.signature(TrainingArguments.__init__).parameters)
+    if "eval_strategy" not in gecerli and "evaluation_strategy" in gecerli:
+        kw["evaluation_strategy"] = kw.pop("eval_strategy")
+    atlanan = [k for k in kw if k not in gecerli]
+    if atlanan:
+        print("uyarı: bu transformers sürümü tanımadığı için atlandı:", atlanan)
+    return TrainingArguments(**{k: v for k, v in kw.items() if k in gecerli})
 
 
 def veri_kumesi(kayitlar, tok, max_len):
@@ -78,12 +93,14 @@ def main():
         return {"f1": f1_score(ep.label_ids, pred, zero_division=0)}
 
     cikti = f"models/{a.deney}_{a.etiket}"
-    args = TrainingArguments(
+    toplam_adim = math.ceil(len(ds_tr) / a.batch) * a.epochs
+    args = egitim_argumanlari(
         output_dir=cikti, learning_rate=lr, per_device_train_batch_size=a.batch,
         per_device_eval_batch_size=a.batch * 2, num_train_epochs=a.epochs, weight_decay=0.01,
-        warmup_ratio=0.1, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
-        load_best_model_at_end=True, metric_for_best_model="f1", greater_is_better=True,
-        fp16=torch.cuda.is_available(), logging_steps=50, report_to="none", seed=a.seed)
+        warmup_steps=int(0.1 * toplam_adim), eval_strategy="epoch", save_strategy="epoch",
+        save_total_limit=1, load_best_model_at_end=True, metric_for_best_model="f1",
+        greater_is_better=True, fp16=torch.cuda.is_available(), logging_steps=50,
+        report_to="none", seed=a.seed)
     trainer = Trainer(model=model, args=args, train_dataset=ds_tr, eval_dataset=ds_va,
                       data_collator=DataCollatorWithPadding(tok), compute_metrics=f1_hesapla,
                       callbacks=[EarlyStoppingCallback(early_stopping_patience=2)])
