@@ -19,7 +19,7 @@ TAKMA_ADLAR = {
 }
 
 _EPOSTA = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_TLD = r"(?:com|net|org|tr|info|xyz|ly|io|co|me|site|online|app|link|top|club|shop|biz|cc|vip|live)"
+_TLD = r"(?:com|net|org|tr|info|xyz|ly|io|co|me|site|online|app|link|top|club|shop|biz|cc|vip|live|gov|edu|internal|local|test|example|web|support|security|secure|login|account)"
 _LINK = re.compile(
     r"(?:https?://\S+|www\.\S+|\b[\w-]+(?:\.[\w-]+)*\." + _TLD + r"(?:\.tr)?(?:/\S*)?)",
     re.IGNORECASE,
@@ -33,7 +33,7 @@ _TELEFON = re.compile(
 _NUMARA = re.compile(r"\b[A-Z]{0,3}\d{6,}[A-Z]{0,2}\b")
 
 _LLM_GIRIS = re.compile(r"^\s*(İşte|Tabii|Elbette|Aşağıda|Here is|Sure)\b[^\n]*\n+", re.IGNORECASE)
-_KONU_SATIRI = re.compile(r"^\s*Konu\s*:\s*(.+)\n+", re.IGNORECASE)
+_KONU_SATIRI = re.compile(r"^\s*(?:\*\*)?\s*Konu\s*:\s*(?:\*\*)?\s*(.+?)\s*(?:\n+|$)", re.IGNORECASE)
 _MARKDOWN = re.compile(r"\*\*|__|^#{1,6}\s+", re.MULTILINE)
 _REDDETME = re.compile(
     r"yardımcı olamam|bu isteği yerine getiremem|oluşturamam|I can(?:'|no)t|I'm unable|I won't",
@@ -62,6 +62,44 @@ def bosluk_duzelt(metin: str) -> str:
     return metin.strip()
 
 
+_MD_LINK = re.compile(r"\[([^\]\n]+)\]\(\s*<?((?:https?://|www\.)[^)\s>]+)>?\s*\)")
+_KOSELI_URL = re.compile(r"[\[<]((?:https?://|www\.)[^\]>\s]+)[\]>]")
+_ACIK_LINK = re.compile(r"\[([^\[\]\n]{1,160}?)\s*\[LINK\]\]?")
+_MD_LINK_KALINTI = re.compile(r"\[([^\[\]\n]{1,160})\]\(\[LINK\]\)")
+_AD_BENZERI = re.compile(r"(ad|adı|adınız|isim|isminiz|soyisim|ad soyad|adı soyadı|ad soyadı|isim soyisim|"
+                         r"alıcı adı|müşteri adı|çalışan adı|öğrenci adı|name|full name)", re.I)
+_BUTON_BENZERI = re.compile(r"tıkla|görüntüle|eriş|detay|bağlantı|link|buraya|rehber|form|incele|"
+                            r"başvur|giriş|doğrula|güncelle|indir|katıl|onayla|click", re.I)
+
+
+def markdown_linkleri_coz(metin: str) -> str:
+    """[metin](url) → 'metin url', [url] ve <url> → 'url'. URL'ler sonra [LINK] olur."""
+    def f(m):
+        yazi, url = m.group(1).strip(), m.group(2)
+        return url if yazi.startswith(("http", "www")) else f"{yazi} {url}"
+    metin = _MD_LINK.sub(f, metin)
+    return _KOSELI_URL.sub(r"\1", metin)
+
+
+def koseli_ifadeleri_duzelt(metin: str) -> str:
+    """LLM şablon kalıntıları: isim alanı → [AD], buton metni → köşeli parantezsiz metin.
+    Karşılığı olmayanlar (ör. [Şirket Adı]) olduğu gibi kalır ve kayıt raporlanıp atılır."""
+    metin = metin.replace("[[LINK]]", "[LINK]").replace("[[LINK]", "[LINK]")
+    metin = _MD_LINK_KALINTI.sub(r"\1 [LINK]", metin)
+    metin = _ACIK_LINK.sub(lambda m: f"{m.group(1).strip()} [LINK]", metin)
+
+    def f(m):
+        tam, ic = m.group(0), m.group(1).strip()
+        if tam in {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]"}:
+            return tam
+        if _AD_BENZERI.fullmatch(ic):
+            return "[AD]"
+        if _BUTON_BENZERI.search(ic):
+            return ic
+        return tam
+    return re.sub(r"\[([^\[\]\n]{1,160})\]", f, metin)
+
+
 def llm_izlerini_temizle(konu, metin):
     """Sentetik kayıtlar için. (konu, metin, sorunlar) döndürür.
 
@@ -74,8 +112,9 @@ def llm_izlerini_temizle(konu, metin):
     m = _KONU_SATIRI.match(metin)
     if m:
         if not konu:
-            konu = m.group(1).strip()
+            konu = m.group(1).strip(" *")
         metin = metin[m.end():]
+    metin = markdown_linkleri_coz(metin)
     metin = _MARKDOWN.sub("", metin)
     return konu, metin, sorunlar
 
@@ -87,12 +126,15 @@ def izinsiz_yer_tutucular(metin: str, izinli: set) -> list:
 def normalize(konu, metin, sentetik=False, izinli=None):
     """Tek giriş noktası. (konu, metin, sorunlar) döndürür."""
     sorunlar = []
-    metin = metin or ""
+    metin = (metin or "").replace("\r\n", "\n").replace("\r", "\n")
     if sentetik:
         konu, metin, sorunlar = llm_izlerini_temizle(konu, metin)
         if sorunlar:
             return konu, metin, sorunlar
-    metin = bosluk_duzelt(yer_tutucu_uygula(metin))
+    metin = yer_tutucu_uygula(metin)
+    if sentetik:
+        metin = koseli_ifadeleri_duzelt(metin)
+    metin = bosluk_duzelt(metin)
     if konu:
         konu = bosluk_duzelt(yer_tutucu_uygula(konu)) or None
     if not metin:

@@ -37,7 +37,8 @@ def main():
     X = [k["metin"] for k in g] + [k["metin"] for k in s]
     y = [0] * len(g) + [1] * len(s)
 
-    pipe = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+    pipe = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True,
+                                         preprocessor=lambda m: m.replace("İ", "i").replace("I", "ı").lower()),
                          LogisticRegression(max_iter=2000, class_weight="balanced"))
     skor = cross_val_score(pipe, X, y, cv=5, scoring="balanced_accuracy")
     pipe.fit(X, y)

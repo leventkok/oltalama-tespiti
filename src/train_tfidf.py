@@ -20,18 +20,20 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 
 from data import altin_test_yukle, oku_jsonl, xy, yaz_jsonl
+from metin import turkce_kucuk
 from metrics import hesapla, sonuc_yaz, tahmin_kayitlari
 
 # [LINK] gibi yer tutucular tek token kalsın diye özel desen
 TOKEN_DESENI = r"(?u)\[[a-zA-ZçğıöşüÇĞİÖŞÜ]+\]|\b\w\w+\b"
 
 
+
 def ozellikler():
     return FeatureUnion([
         ("kelime", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True,
-                                   lowercase=True, token_pattern=TOKEN_DESENI)),
+                                   preprocessor=turkce_kucuk, token_pattern=TOKEN_DESENI)),
         ("karakter", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2,
-                                     sublinear_tf=True, lowercase=True)),
+                                     sublinear_tf=True, preprocessor=turkce_kucuk)),
     ])
 
 
