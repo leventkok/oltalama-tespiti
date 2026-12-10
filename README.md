@@ -62,3 +62,7 @@ Colab'da: depoyu klonlayın, Drive'ı bağlayıp `data/` klasörünü kopyalayı
 `run_experiments.py` sonucu olan kombinasyonları atladığı için oturum koparsa aynı komutu tekrar çalıştırın.
 
 Tüm eğitim betikleri altın testi `configs/golden_sha256.txt` ile karşılaştırır; özet tutmazsa durur.
+
+## Demo uygulaması (Metehan)
+
+Araştırma koduna dokunmadan izole edilen demo katmanı `apps/api/` ve `apps/web/` altındadır. Kurulum ve durum için [demo mimarisi](docs/demo-architecture.md), [API sözleşmesi](docs/demo-api.md) ve [geliştirme durumu](docs/demo-development-status.md) belgelerine bakın.

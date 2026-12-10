@@ -19,5 +19,9 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
+# Demo frontend build artifacts and installed dependencies
+apps/web/node_modules/
+apps/web/.next/
+
 # Temizlik raporları mesaj metni içerir, repoya girmez
 data/reports/*.jsonl
