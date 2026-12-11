@@ -26,6 +26,7 @@ Ham ve işlenmiş veri depoda değil, ortak Drive klasöründe durur.
 | TurkPhish v2 (HF: OsmanCan/turkphish-v2) | 2.653 Türkçe e-posta, marka-maskeli, tema-dışı test bölmeli | Eğitim | CC BY 4.0 |
 | UCI Turkish Spam V01 (id 530) | 826 Türkçe e-posta | Meşru/spam kaynağı | CC BY 4.0 |
 | Toplanan gerçek veri | Web + ekip derlemesi, gerçek oltalama/meşru | **Altın test** | kaynak başına atıf |
+| Bulwark (HF: SavienWalker/bulwark-bench-tr) | Gerçek gelen kutusu, Türkçe (bahis/spam hariç) | **Altın test** | CC BY 4.0 |
 
 TurkishSMSCollection lisansı belirsiz olduğu için isteğe bağlı; kullanılırsa atıfla ve yalnızca meşru/spam
 tarafı için.
