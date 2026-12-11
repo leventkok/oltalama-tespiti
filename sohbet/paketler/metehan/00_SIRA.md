@@ -1,0 +1,44 @@
+# metehan — chatgpt (40 paket)
+
+Her paketi sırayla sohbete yapıştır. Her 3 pakette yeni sohbet aç. Cevap "⚠ UYARI" ile başlıyorsa yine kaydet ve Levent'e haber ver.
+
+- [ ] `metehan_chatgpt_p01_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p01_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p02_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p02_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p03_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p03_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p04_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p04_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p05_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p05_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p06_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p06_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p07_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p07_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p08_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p08_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p09_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p09_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p10_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p10_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p11_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p11_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p12_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p12_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p13_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p13_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p14_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p14_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p15_sms_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p15_sms_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p16_sms_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p16_sms_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p17_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p17_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p18_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p18_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p19_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p19_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p20_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p20_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p21_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p21_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p22_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p22_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p23_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p23_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p24_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p24_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p25_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p25_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p26_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p26_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p27_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p27_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p28_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p28_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p29_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p29_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p30_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p30_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p31_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p31_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p32_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p32_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p33_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p33_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p34_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p34_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p35_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p35_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p36_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p36_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p37_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p37_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p38_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p38_eposta_mesru.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p39_eposta_oltalama.txt` → cevabı Drive'a `metehan_chatgpt_p39_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `metehan_chatgpt_p40_eposta_mesru.txt` → cevabı Drive'a `metehan_chatgpt_p40_eposta_mesru.jsonl` olarak kaydet

@@ -25,3 +25,4 @@ apps/web/.next/
 
 # Temizlik raporları mesaj metni içerir, repoya girmez
 data/reports/*.jsonl
+data/reports/sohbet_kontrol.md

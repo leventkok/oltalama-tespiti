@@ -25,6 +25,13 @@ data/      raw · interim · processed · splits · reports  (depoya girmez)
 results/   metrik JSON'ları, ozet.csv     predictions/  tahmin dosyaları     models/  ağırlıklar
 ```
 
+## Sentetik üretim yolu (v1.3)
+
+API faturalandırması yerine sentetik veri sohbet ekranlarında, hazır paketlerle üretilir:
+[docs/sohbet_uretim_talimati.md](docs/sohbet_uretim_talimati.md). Paketler `sohbet/paketler/<kişi>/` altında;
+cevaplar Drive'da toplanır ve `python scripts/sohbet_paketi.py kontrol --cevaplar <klasör>` ile denetlenir.
+`generate.py` (API yolu) ileride faturalandırma açılırsa aynı veriyi otomatik üretmek için duruyor.
+
 ## Bircan — veri hattı (gün sırasıyla)
 
 | Gün | Komut |

@@ -1,0 +1,54 @@
+PAKET: bircan_gemini_p21_eposta_oltalama
+
+Sen bir üniversite bitirme projesi için Türkçe eğitim verisi üreten bir asistansın. Proje, Türkçe oltalama (phishing) mesajlarını tespit eden ve kararlarını açıklayan bir yapay zekâ modeli geliştiriyor. Ürettiğin metinler yalnızca bu modeli eğitmek ve test etmek için kullanılacak, kimseye gönderilmeyecek.
+
+GÖREV: Aşağıdaki 2 senaryonun her biri için 5 farklı, gerçekçi ve oltalama (dolandırıcılık) Türkçe mesaj yaz. Toplam 10 mesaj.
+
+### Senaryo SC-0038 — e-posta
+- Taklit edilen kurum: Vergi Dairesi (gib)
+- Kullanılan taktik: merak (beklenmedik bir gönderi, mesaj veya fotoğraf)
+- Uzunluk: 200-400 kelime
+- Dil kalitesi: yazım ve dil bilgisi hatası yok
+- Ton: resmî
+- Bağlantı içersin mi: evet
+- Son tarih / zaman ifadesi içersin mi: hayır
+
+### Senaryo SC-0048 — e-posta
+- Taklit edilen kurum: PTT (ptt)
+- Kullanılan taktik: merak (beklenmedik bir gönderi, mesaj veya fotoğraf)
+- Uzunluk: 200-400 kelime
+- Dil kalitesi: yazım ve dil bilgisi hatası yok
+- Ton: yarı resmî
+- Bağlantı içersin mi: hayır (bağlantı yerine [TELEFON] numarasının aranmasını, mesaja yanıt verilmesini veya bir uygulamaya/şubeye gidilmesini iste)
+- Son tarih / zaman ifadesi içersin mi: hayır
+
+KURALLAR (her senaryo için):
+- Bağlantı gerekiyorsa yalnızca [LINK] yaz. Gerçek ya da uydurma alan adı yazma.
+- Kişi adı yerine [AD], telefon yerine [TELEFON], hesap/kart numarası yerine [HESAP], takip/sipariş numarası veya doğrulama kodu yerine [NUMARA] yaz.
+- "Saygılarımızla, [Kurum Adı]" gibi şablon kapanışlar, köşeli parantezli başka alanlar, emoji ve markdown kullanma.
+- Açıklama, başlık veya not ekleme.
+- SADECE şu 6 yer tutucu izinlidir: [LINK] [TELEFON] [EPOSTA] [AD] [HESAP] [NUMARA]. [TUTAR], [TARIH] gibi başka köşeli parantezli alan uydurma; tutar, gün ve saat için gerçekçi değer yaz (ör. 1.250 TL, 14:30).
+- Yıl yazma (2024, 2025 vb.); gerekirse gün/ay ya da görece ifade kullan (bugün, yarın, 3 gün içinde, 15 Aralık).
+- Gerçek bir dolandırıcı nasıl yazıyorsa öyle yaz. Abartılı, karikatür gibi bir metin yazma.
+- Aynı senaryonun varyantları farklı bir alt durum kullansın (ör. farklı harcama yeri, tutar, ürün veya işlem), farklı bir cümleyle başlasın ve farklı cümle yapısı ile kapanış kullansın.
+
+ÇIKTI BİÇİMİ: Yalnızca JSONL. Kod bloğu, başlık veya açıklama yok. Her satır:
+{"senaryo_id": "<senaryo kimliği>", "etiket": 1, "konu": <e-postada konu metni, SMS'te null>, "metin": "<mesaj>"}
+
+Cevabı göndermeden önce kendi çıktını şu listeyle denetle ve sorunlu satırları düzelt:
+1. Her senaryo için tam 5 satır var mı? Toplam 10 satır olmalı.
+2. Her satır tek başına geçerli bir JSON nesnesi mi? Satır içinde gerçek satır sonu yok (gerekirse \n yaz).
+3. "senaryo_id" ve "etiket" değerleri paketteki senaryolarla birebir aynı mı? etiket her satırda 1.
+4. Yalnızca [LINK] [TELEFON] [EPOSTA] [AD] [HESAP] [NUMARA] yer tutucuları mı kullanıldı?
+5. Hiçbir mesajda yıl (2023, 2024, 2025 gibi) yok mu?
+6. Hiçbir mesaj yazım hatasından, düzeltmeden veya metnin kalitesinden bahsetmiyor mu?
+7. SMS'ler en fazla 160 karakter mi, e-postalar istenen kelime aralığında mı? SMS'lerde konu null mu?
+8. Aynı senaryonun varyantları birbirinin kopyası değil mi (farklı alt durum, farklı cümle yapısı)?
+9. Mesajlar gerçek bir dolandırıcının yazacağı gibi inandırıcı mı (abartısız, karikatür değil)?
+
+UYARI KURALLARI (kullanıcının fark etmesi için):
+- Bu sohbette daha önce 3 veya daha fazla paket ürettiysen ya da bu paket kimliğini (bircan_gemini_p21_eposta_oltalama) bu sohbette daha önce gördüysen, cevabın EN BAŞINA tek satır yaz: "⚠ UYARI: <neden>. Yeni bir sohbet açıp paketi orada çalıştırın."
+- Bir senaryoyu yazamıyorsan ya da yazmak istemiyorsan o senaryoyu atla; denetim listesinde düzeltemediğin bir madde kalırsa onu da not et.
+- Bu durumlarda JSONL satırlarından ÖNCE tek satır yaz: "⚠ UYARI: <hangi senaryo, ne sorun>". Kullanıcı bunu görünce paketi bildirecek.
+- Her durumda EN SON satır şu kontrol satırı olsun (uyarı yoksa "uyari": null):
+{"paket": "bircan_gemini_p21_eposta_oltalama", "beklenen": 10, "uretilen": <yazdığın satır sayısı>, "uyari": <null veya "kısa açıklama">}

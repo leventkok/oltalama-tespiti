@@ -1,0 +1,44 @@
+# bircan — gemini (40 paket)
+
+Her paketi sırayla sohbete yapıştır. Her 3 pakette yeni sohbet aç. Cevap "⚠ UYARI" ile başlıyorsa yine kaydet ve Levent'e haber ver.
+
+- [ ] `bircan_gemini_p01_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p01_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p02_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p02_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p03_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p03_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p04_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p04_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p05_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p05_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p06_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p06_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p07_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p07_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p08_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p08_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p09_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p09_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p10_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p10_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p11_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p11_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p12_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p12_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p13_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p13_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p14_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p14_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p15_sms_oltalama.txt` → cevabı Drive'a `bircan_gemini_p15_sms_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p16_sms_mesru.txt` → cevabı Drive'a `bircan_gemini_p16_sms_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p17_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p17_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p18_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p18_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p19_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p19_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p20_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p20_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p21_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p21_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p22_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p22_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p23_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p23_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p24_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p24_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p25_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p25_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p26_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p26_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p27_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p27_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p28_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p28_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p29_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p29_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p30_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p30_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p31_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p31_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p32_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p32_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p33_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p33_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p34_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p34_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p35_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p35_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p36_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p36_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p37_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p37_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p38_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p38_eposta_mesru.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p39_eposta_oltalama.txt` → cevabı Drive'a `bircan_gemini_p39_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `bircan_gemini_p40_eposta_mesru.txt` → cevabı Drive'a `bircan_gemini_p40_eposta_mesru.jsonl` olarak kaydet

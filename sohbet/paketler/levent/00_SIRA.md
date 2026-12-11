@@ -1,0 +1,48 @@
+# levent — claude (44 paket)
+
+Her paketi sırayla sohbete yapıştır. Her 3 pakette yeni sohbet aç. Cevap "⚠ UYARI" ile başlıyorsa yine kaydet ve Levent'e haber ver.
+
+- [ ] `levent_claude_p01_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p01_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p02_sms_mesru.txt` → cevabı Drive'a `levent_claude_p02_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p03_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p03_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p04_sms_mesru.txt` → cevabı Drive'a `levent_claude_p04_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p05_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p05_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p06_sms_mesru.txt` → cevabı Drive'a `levent_claude_p06_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p07_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p07_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p08_sms_mesru.txt` → cevabı Drive'a `levent_claude_p08_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p09_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p09_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p10_sms_mesru.txt` → cevabı Drive'a `levent_claude_p10_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p11_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p11_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p12_sms_mesru.txt` → cevabı Drive'a `levent_claude_p12_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p13_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p13_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p14_sms_mesru.txt` → cevabı Drive'a `levent_claude_p14_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p15_sms_oltalama.txt` → cevabı Drive'a `levent_claude_p15_sms_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p16_sms_mesru.txt` → cevabı Drive'a `levent_claude_p16_sms_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p17_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p17_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p18_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p18_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p19_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p19_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p20_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p20_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p21_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p21_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p22_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p22_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p23_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p23_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p24_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p24_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p25_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p25_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p26_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p26_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p27_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p27_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p28_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p28_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p29_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p29_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p30_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p30_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p31_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p31_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p32_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p32_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p33_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p33_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p34_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p34_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p35_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p35_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p36_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p36_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p37_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p37_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p38_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p38_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p39_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p39_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p40_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p40_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p41_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p41_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p42_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p42_eposta_mesru.jsonl` olarak kaydet
+- [ ] `levent_claude_p43_eposta_oltalama.txt` → cevabı Drive'a `levent_claude_p43_eposta_oltalama.jsonl` olarak kaydet
+- [ ] `levent_claude_p44_eposta_mesru.txt` → cevabı Drive'a `levent_claude_p44_eposta_mesru.jsonl` olarak kaydet

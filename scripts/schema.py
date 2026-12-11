@@ -21,7 +21,7 @@ IZINLI = {
     "kurum": set(KURUMLAR) | {"diger"},
     "taktik": {"aciliyet", "odul", "korku_ceza", "otorite", "merak", "bilgilendirme", "bilinmiyor"},
     "kaynak": {"gercek", "sentetik", "olta_tr", "uci_spam", "turkish_sms"},
-    "ureten_model": {"insan", "claude", "gemini", "grok", "olta_tr"},
+    "ureten_model": {"insan", "claude", "gemini", "grok", "chatgpt", "olta_tr"},
     "uzunluk": {"kisa", "orta", "uzun"},
     "dil_kalitesi": {"temiz", "hafif_hatali", "bozuk", "bilinmiyor"},
     "ton": {"resmi", "yari_resmi", "samimi", "bilinmiyor"},

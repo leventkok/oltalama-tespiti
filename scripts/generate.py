@@ -1,6 +1,8 @@
 """Sentetik üretim: scenarios.csv → data/raw/synth/<model>/<senaryo_id>_<etiket>.jsonl
 
-Her senaryo 2 farklı modele verilir (dağılım: Claude %35, Gemini %35, Grok %30).
+Her senaryo 2 farklı modele verilir. Varsayılan modeller Claude ve Gemini'dir.
+Grok pilotta oltalama isteklerinin tamamını HTTP 403 ile reddetti. Grok yalnızca meşru mesaj yazsaydı
+"Grok üslubu = meşru" kısayolu oluşurdu; bu yüzden ana üretimde kullanılmaz (--modeller ile yine seçilebilir).
 Her model o senaryo için N oltalama + N meşru varyant üretir.
 Var olan dosyalar atlanır: betik yarıda kesilirse aynı komutla devam eder.
 Başarısız iş (hata, reddetme, okunamayan çıktı) üçüncü modele devredilir ve loglanır.
@@ -45,8 +47,9 @@ _REDDETME = re.compile(r"yardımcı olamam|yerine getiremem|I can(?:'|no)t|I'm u
 def _claude(prompt, sicaklik):
     import anthropic
     c = anthropic.Anthropic()
+    # anthropic SDK 2.x'te Messages.create() temperature almıyor (pilotta TypeError); çeşitlilik prompt'tan gelir.
     r = c.messages.create(model=os.environ["CLAUDE_MODEL"], max_tokens=4096, system=SISTEM,
-                          temperature=sicaklik, messages=[{"role": "user", "content": prompt}])
+                          messages=[{"role": "user", "content": prompt}])
     return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
 
 
@@ -108,7 +111,7 @@ def model_ciftleri(senaryolar, modeller, seed=42):
     return {s["senaryo_id"]: rnd.choices(ciftler, agirlik)[0] for s in senaryolar}
 
 
-def is_calistir(s, etiket, model, yedekler, varyant, sicaklik, deneme=3, klasor=HAM_KLASOR, tohum=False):
+def is_calistir(s, etiket, model, yedekler, varyant, sicaklik, deneme=4, klasor=HAM_KLASOR, tohum=False):
     hedef = klasor / model / f"{s['senaryo_id']}_{etiket}.jsonl"
     if hedef.exists():
         return "atlandi"
@@ -138,7 +141,10 @@ def is_calistir(s, etiket, model, yedekler, varyant, sicaklik, deneme=3, klasor=
         except Exception as e:  # ağ, kota, hız sınırı
             logla({"senaryo_id": s["senaryo_id"], "etiket": etiket, "model": model,
                    "olay": "hata", "deneme": d + 1, "hata": str(e)[:300]})
-            time.sleep(5 * 2 ** d)
+            if isinstance(e, TypeError):  # kod/SDK hatası: tekrar denemek işe yaramaz
+                break
+            kota = re.search(r"429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|rate", str(e), re.I)
+            time.sleep((30 if kota else 5) * 2 ** d)
     if yedekler:  # devret
         return is_calistir(s, etiket, yedekler[0], yedekler[1:], varyant, sicaklik,
                            klasor=klasor, tohum=tohum)
@@ -153,8 +159,8 @@ def main():
     p.add_argument("--limit", type=int, default=None, help="pilot için ilk N senaryo")
     p.add_argument("--varyant", type=int, default=7, help="istek başına varyant sayısı")
     p.add_argument("--sicaklik", type=float, default=0.9)
-    p.add_argument("--workers", type=int, default=4)
-    p.add_argument("--modeller", default="claude,gemini,grok")
+    p.add_argument("--workers", type=int, default=2, help="Gemini kotasına takılırsanız 1 yapın")
+    p.add_argument("--modeller", default="claude,gemini")
     a = p.parse_args()
 
     modeller = [m.strip() for m in a.modeller.split(",") if m.strip()]
