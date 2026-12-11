@@ -1,7 +1,8 @@
 """Senaryo matrisini üretir → data/scenarios.csv
 
 Kurum × taktik × kanal kombinasyonlarının hepsi alınır (11 × 5 × 2 = 110),
-uzunluk, dil kalitesi ve ton rastgele atanır. Meşru eş aynı senaryo_id'yi taşır.
+uzunluk, dil kalitesi, ton, bağlantı, zaman ifadesi, güvenlik dili ve
+Türkçe karaktersiz yazım rastgele atanır. Meşru eş aynı senaryo_id'yi taşır.
 
 Kullanım: python scripts/make_scenarios.py
 """
@@ -62,6 +63,10 @@ def main(cikti="data/scenarios.csv", seed=42):
             "mesaj_turu": rnd.choice(MESRU_TURLER[kurum]),
             "link_var_mi": rnd.choice(["evet", "hayır"]),
             "zaman_ifadesi_var_mi": rnd.choice(["evet", "hayır"]),
+            # Kısayol önlemleri (SHAP bulgusu): bu alanlar oltalama ve meşru eşte aynıdır,
+            # böylece "güvenlik" dili ve Türkçe karaktersiz yazım tek bir sınıfa ait bir işaret olmaz.
+            "guvenlik_dili_var_mi": rnd.choices(["evet", "hayır"], [0.4, 0.6])[0],
+            "turkce_karaktersiz": rnd.choices(["evet", "hayır"], [0.3, 0.7] if kanal == "sms" else [0.1, 0.9])[0],
         })
     Path(cikti).parent.mkdir(parents=True, exist_ok=True)
     with open(cikti, "w", encoding="utf-8", newline="") as f:

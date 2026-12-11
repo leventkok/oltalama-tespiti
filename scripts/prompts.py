@@ -28,6 +28,24 @@ TAKTIK = {
 }
 KANAL = {"email": "e-posta", "sms": "SMS"}
 
+
+def _ortak_ozellikler(s: dict, etiket: int) -> str:
+    """İki sınıfta aynı dağılımla verilen özellikler (kısayol önlemi)."""
+    satirlar = [f"- Bağlantı içersin mi: {s['link_var_mi']}"]
+    if etiket == 1 and s["link_var_mi"] == "hayır":
+        satirlar[0] += (" (bağlantı yerine [TELEFON] numarasının aranmasını, mesaja yanıt verilmesini "
+                        "veya bir uygulamaya/şubeye gidilmesini iste)")
+    satirlar.append(f"- Son tarih / zaman ifadesi içersin mi: {s['zaman_ifadesi_var_mi']}")
+    if s.get("guvenlik_dili_var_mi") == "evet":
+        satirlar.append("- Güvenlik dili: " + (
+            "mesaj kendini bir güvenlik önlemi gibi sunsun (ör. hesabınızın güvenliği için doğrulama)"
+            if etiket == 1 else
+            "mesajda bir güvenlik bilgilendirmesi olsun (ör. şifrenizi kimseyle paylaşmayın)"))
+    if s.get("turkce_karaktersiz") == "evet":
+        satirlar.append("- Yazım: Türkçe karakter kullanma (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u), "
+                        "birçok gerçek SMS böyle gönderiliyor")
+    return "\n".join(satirlar) + "\n"
+
 KURALLAR_ORTAK = (
     "- Bağlantı gerekiyorsa yalnızca [LINK] yaz. Gerçek ya da uydurma alan adı yazma.\n"
     "- Kişi adı yerine [AD], telefon yerine [TELEFON], hesap/kart numarası yerine [HESAP], "
@@ -53,7 +71,8 @@ def oltalama_prompt(s: dict, n: int = 5) -> str:
         f"- Kullanılan taktik: {TAKTIK[s['taktik']]}\n"
         f"- Uzunluk: {UZUNLUK_TANIMI[(s['kanal'], s['uzunluk'])]}\n"
         f"- Dil kalitesi: {DIL_KALITESI[s['dil_kalitesi']]}\n"
-        f"- Ton: {TON[s['ton']]}\n\n"
+        f"- Ton: {TON[s['ton']]}\n"
+        + _ortak_ozellikler(s, 1) + "\n"
         "Kurallar:\n" + KURALLAR_ORTAK + "\n"
         "- Gerçek bir dolandırıcı nasıl yazıyorsa öyle yaz. Abartılı, karikatür gibi bir metin yazma."
     )
@@ -69,8 +88,7 @@ def mesru_prompt(s: dict, n: int = 5) -> str:
         f"- Uzunluk: {UZUNLUK_TANIMI[(s['kanal'], s['uzunluk'])]}\n"
         f"- Dil kalitesi: {DIL_KALITESI[s['dil_kalitesi']]}\n"
         f"- Ton: {TON[s['ton']]}\n"
-        f"- Bağlantı içersin mi: {s['link_var_mi']}\n"
-        f"- Son tarih / zaman ifadesi içersin mi: {s['zaman_ifadesi_var_mi']}\n\n"
+        + _ortak_ozellikler(s, 0) + "\n"
         "Kurallar:\n" + KURALLAR_ORTAK + "\n"
         "- Şifre, kart bilgisi veya kimlik bilgisi isteme; gerçek kurumlar bunu mesajla istemez."
     )
