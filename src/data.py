@@ -24,8 +24,11 @@ def girdi_metni(k: dict) -> str:
 
 
 def altin_test_yukle(yol="data/processed/golden_test.jsonl"):
-    """Altın testi yükler; SHA-256 özeti kilitli özetle uyuşmazsa durur."""
+    """Altın testi yükler; SHA-256 özeti kilitli özetle uyuşmazsa durur.
+    Çapraz doğrulama katı gibi başka bir test dosyası verilirse özet denetlenmez."""
     yol = Path(yol)
+    if yol.name != "golden_test.jsonl":
+        return oku_jsonl(yol)
     if OZET_DOSYASI.exists():
         beklenen = OZET_DOSYASI.read_text().strip()
         gercek = hashlib.sha256(yol.read_bytes()).hexdigest()

@@ -9,6 +9,11 @@ Kullanım:
   python scripts/generate.py --limit 10            # pilot: ilk 10 senaryo
   python scripts/generate.py                       # tümü
   python scripts/generate.py --modeller gemini     # yalnızca elde olan anahtarlarla
+  python scripts/generate.py --tohum --varyant 5   # gerçek tohumlu varyantlar (kontrat v1.3)
+
+--tohum: data/tohum_scenarios.csv okunur (scripts/tohum_senaryolari.py üretir), her tohum yalnızca
+kendi etiketinde ve tek modelle üretilir, çıktı data/raw/synth_tohum/ altına yazılır.
+Bu çıktılar D2–D5'e karıştırılmamalıdır.
 """
 import argparse
 import csv
@@ -21,7 +26,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from prompts import SISTEM, mesru_prompt, oltalama_prompt
+from prompts import SISTEM, mesru_prompt, oltalama_prompt, tohum_prompt
 
 try:
     from dotenv import load_dotenv
@@ -103,11 +108,14 @@ def model_ciftleri(senaryolar, modeller, seed=42):
     return {s["senaryo_id"]: rnd.choices(ciftler, agirlik)[0] for s in senaryolar}
 
 
-def is_calistir(s, etiket, model, yedekler, varyant, sicaklik, deneme=3):
-    hedef = HAM_KLASOR / model / f"{s['senaryo_id']}_{etiket}.jsonl"
+def is_calistir(s, etiket, model, yedekler, varyant, sicaklik, deneme=3, klasor=HAM_KLASOR, tohum=False):
+    hedef = klasor / model / f"{s['senaryo_id']}_{etiket}.jsonl"
     if hedef.exists():
         return "atlandi"
-    prompt = oltalama_prompt(s, varyant) if etiket == 1 else mesru_prompt(s, varyant)
+    if tohum:
+        prompt = tohum_prompt(s, varyant)
+    else:
+        prompt = oltalama_prompt(s, varyant) if etiket == 1 else mesru_prompt(s, varyant)
     for d in range(deneme):
         try:
             ham = ISTEMCILER[model](prompt, sicaklik)
@@ -132,13 +140,16 @@ def is_calistir(s, etiket, model, yedekler, varyant, sicaklik, deneme=3):
                    "olay": "hata", "deneme": d + 1, "hata": str(e)[:300]})
             time.sleep(5 * 2 ** d)
     if yedekler:  # devret
-        return is_calistir(s, etiket, yedekler[0], yedekler[1:], varyant, sicaklik)
+        return is_calistir(s, etiket, yedekler[0], yedekler[1:], varyant, sicaklik,
+                           klasor=klasor, tohum=tohum)
     return "basarisiz"
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--senaryolar", default="data/scenarios.csv")
+    p.add_argument("--senaryolar", default=None,
+                   help="varsayılan: data/scenarios.csv (--tohum ile data/tohum_scenarios.csv)")
+    p.add_argument("--tohum", action="store_true", help="gerçek tohumlu varyant üretimi")
     p.add_argument("--limit", type=int, default=None, help="pilot için ilk N senaryo")
     p.add_argument("--varyant", type=int, default=7, help="istek başına varyant sayısı")
     p.add_argument("--sicaklik", type=float, default=0.9)
@@ -147,22 +158,29 @@ def main():
     a = p.parse_args()
 
     modeller = [m.strip() for m in a.modeller.split(",") if m.strip()]
-    with open(a.senaryolar, encoding="utf-8") as f:
+    yol = a.senaryolar or ("data/tohum_scenarios.csv" if a.tohum else "data/scenarios.csv")
+    with open(yol, encoding="utf-8") as f:
         senaryolar = list(csv.DictReader(f))[: a.limit]
-    ciftler = model_ciftleri(senaryolar, modeller)
+    klasor = Path("data/raw/synth_tohum") if a.tohum else HAM_KLASOR
 
     isler = []
-    for s in senaryolar:
-        cift = ciftler[s["senaryo_id"]]
-        for model in cift:
-            yedek = [m for m in modeller if m not in cift]
-            for etiket in (1, 0):
-                isler.append((s, etiket, model, yedek))
+    if a.tohum:  # her tohum tek modele, modeller sırayla dönerek (üslup çeşitliliği)
+        for i, s in enumerate(senaryolar):
+            model = modeller[i % len(modeller)]
+            isler.append((s, int(s["etiket"]), model, [m for m in modeller if m != model]))
+    else:
+        ciftler = model_ciftleri(senaryolar, modeller)
+        for s in senaryolar:
+            cift = ciftler[s["senaryo_id"]]
+            for model in cift:
+                yedek = [m for m in modeller if m not in cift]
+                for etiket in (1, 0):
+                    isler.append((s, etiket, model, yedek))
 
     print(f"{len(senaryolar)} senaryo, {len(isler)} istek, modeller: {modeller}")
     with ThreadPoolExecutor(a.workers) as ex:
-        fut = {ex.submit(is_calistir, s, e, m, y, a.varyant, a.sicaklik): (s["senaryo_id"], e, m)
-               for s, e, m, y in isler}
+        fut = {ex.submit(is_calistir, s, e, m, y, a.varyant, a.sicaklik, klasor=klasor, tohum=a.tohum):
+               (s["senaryo_id"], e, m) for s, e, m, y in isler}
         for i, f in enumerate(as_completed(fut), 1):
             sid, e, m = fut[f]
             print(f"[{i}/{len(isler)}] {sid} etiket={e} {m}: {f.result()}")

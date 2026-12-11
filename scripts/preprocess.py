@@ -2,6 +2,8 @@
 
 Alt komutlar:
   synth  — data/raw/synth/** ham JSONL + scenarios.csv → sentetik kayıtlar
+           (gerçek tohumlu varyantlar: --raw-dir data/raw/synth_tohum --senaryolar data/tohum_scenarios.csv
+            --id-onek TOH --out data/processed/synth_tohum.jsonl)
   table  — dış CSV/TSV/JSONL veri setleri (OLTA-TR, UCI, TurkishSMSCollection)
   real   — Bircan'ın elle etiketlediği gerçek veri tablosu (CSV)
 
@@ -73,7 +75,7 @@ def synth(a):
             etiket = int(ham["etiket"])
             sayac += 1
             cikti.append(kayit_olustur(
-                id=f"SYN-{sayac:06d}", konu=konu, metin=metin, etiket=etiket, kanal=s["kanal"],
+                id=f"{a.id_onek}-{sayac:06d}", konu=konu, metin=metin, etiket=etiket, kanal=s["kanal"],
                 kurum=s["kurum"], taktik=s["taktik"] if etiket == 1 else "bilgilendirme",
                 mesaj_turu=ham.get("mesaj_turu") if etiket == 0 else None,
                 kaynak="sentetik", ureten_model=ham["ureten_model"], senaryo_id=s["senaryo_id"],
@@ -216,6 +218,7 @@ def main():
     s.add_argument("--raw-dir", default="data/raw/synth")
     s.add_argument("--senaryolar", default="data/scenarios.csv")
     s.add_argument("--out", default="data/interim/synth_clean.jsonl")
+    s.add_argument("--id-onek", default="SYN", help="gerçek tohumlu varyantlar için TOH")
 
     t = alt.add_parser("table")
     t.add_argument("--input", required=True)

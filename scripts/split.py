@@ -1,10 +1,16 @@
-"""D1–D5 eğitim/doğrulama dosyalarını üretir (kontrat: Bölme kuralları).
+"""D2–D5 eğitim/doğrulama dosyalarını üretir (kontrat v1.3: Bölme kuralları).
 
-D1: yalnızca gerçek (real_pool, etikete göre tabakalı %85/%15)
+Gerçek oltalamaların tamamı altın testte olduğu için real_pool yalnızca artan gerçek meşrulardan oluşur;
+tek başına bir deney (eski D1) olamaz. Yalnız-gerçek karşılaştırması D1cv olarak
+scripts/kfold_hazirla.py ile çapraz doğrulamada yapılır.
+
+real_train / real_val: real_pool'un %85/%15'i (yalnızca D3 ve D5'e eklenen parça)
 D2: yalnızca sentetik (synth_all, senaryo_id'ye göre grup bazında %85/%15)
-D3: D1 + D2 (train ve val ayrı ayrı birleşir)
+D3: D2 + real_pool (train ve val ayrı ayrı birleşir)
 D4: OLTA-TR (etikete göre tabakalı %85/%15)
-D5: D1_train + D2_train'in senaryo_id bazında %25 / %50 / %100'ü (val: D3_val)
+D5: real_train + D2_train'in senaryo_id bazında %25 / %50 / %100'ü (val: D3_val)
+Gerçek tohumlu varyantlar (synth_tohum.jsonl) burada KULLANILMAZ: kaynakları altın testte olduğu için
+D2–D5'e girerlerse test sızar. Yalnızca D6 ve FINAL'de kullanılırlar.
 
 Kullanım: python scripts/split.py
 """
@@ -22,7 +28,8 @@ SEED = 42
 
 def tabakali(kayitlar, val_orani=0.15):
     y = [k["etiket"] for k in kayitlar]
-    return train_test_split(kayitlar, test_size=val_orani, stratify=y, random_state=SEED)
+    tabaka = y if len(set(y)) > 1 and min(Counter(y).values()) >= 2 else None
+    return train_test_split(kayitlar, test_size=val_orani, stratify=tabaka, random_state=SEED)
 
 
 def gruplu(kayitlar, val_orani=0.15):
@@ -50,10 +57,13 @@ def main():
     out = Path(a.out_dir)
 
     d = {}
-    d["D1_train"], d["D1_val"] = tabakali(oku_jsonl(a.real))
+    gercek = oku_jsonl(a.real) if Path(a.real).exists() else []
+    if gercek and any(k["etiket"] == 1 for k in gercek):
+        print("uyarı: real_pool'da gerçek oltalama var; v1.3'te hepsi altın testte olmalıydı")
+    d["real_train"], d["real_val"] = tabakali(gercek) if len(gercek) >= 2 else (gercek, [])
     d["D2_train"], d["D2_val"] = gruplu(oku_jsonl(a.synth))
-    d["D3_train"] = d["D1_train"] + d["D2_train"]
-    d["D3_val"] = d["D1_val"] + d["D2_val"]
+    d["D3_train"] = d["real_train"] + d["D2_train"]
+    d["D3_val"] = d["real_val"] + d["D2_val"]
     if Path(a.olta).exists():
         d["D4_train"], d["D4_val"] = tabakali(oku_jsonl(a.olta))
     else:
@@ -64,7 +74,7 @@ def main():
     rnd.shuffle(senaryolar)
     for yuzde in (25, 50, 100):
         secili = set(senaryolar[: round(len(senaryolar) * yuzde / 100)])
-        d[f"D5_train_{yuzde}"] = d["D1_train"] + [k for k in d["D2_train"] if k["senaryo_id"] in secili]
+        d[f"D5_train_{yuzde}"] = d["real_train"] + [k for k in d["D2_train"] if k["senaryo_id"] in secili]
 
     for ad, kayitlar in d.items():
         rnd.shuffle(kayitlar)
@@ -77,7 +87,8 @@ def main():
     print("| Dosya | Kayıt | Oltalama | Meşru | Oltalama payı |")
     print("| --- | --- | --- | --- | --- |")
     for ad, kayitlar in d.items():
-        print(oran_satiri(ad, kayitlar))
+        if not ad.startswith("real_"):
+            print(oran_satiri(ad, kayitlar))
     print("\nBu tabloyu data/README.md'ye yapıştırın.")
 
 

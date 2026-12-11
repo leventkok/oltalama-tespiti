@@ -1,8 +1,11 @@
-# Deney matrisi. run_experiments.py bu dosyayı okur; sonucu olan kombinasyonları atlar.
+# Deney matrisi (kontrat v1.3). run_experiments.py bu dosyayı okur; sonucu olan kombinasyonları atlar.
+# Gerçek oltalamaların tamamı altın testte. D2–D5 altın testte bir kez ölçülür.
+# D1cv (yalnız gerçek) ve D6 (sentetik + gerçek + gerçek tohumlu varyantlar) çapraz doğrulamadır:
+#   scripts/kfold_hazirla.py katları üretir, Colab defterindeki CV hücresi eğitir, src/cv_ozet.py özetler.
+# FINAL: her şeyle eğitilen uygulama modeli; altın test eğitimde olduğu için test skoru raporlanmaz.
 altin_test: data/processed/golden_test.jsonl
 
 deneyler:
-  D1:     {train: data/splits/D1_train.jsonl,      val: data/splits/D1_val.jsonl}
   D2:     {train: data/splits/D2_train.jsonl,      val: data/splits/D2_val.jsonl}
   D3:     {train: data/splits/D3_train.jsonl,      val: data/splits/D3_val.jsonl}
   D4:     {train: data/splits/D4_train.jsonl,      val: data/splits/D4_val.jsonl}
@@ -17,5 +20,5 @@ modeller:
   xlmr_full:    {tip: transformer, model_name: xlm-roberta-base}
 
 matris:
-  - {deneyler: [D1, D2, D3, D4], modeller: [tfidf, berturk_full, berturk_lora, xlmr_full]}
+  - {deneyler: [D2, D3, D4], modeller: [tfidf, berturk_full, berturk_lora, xlmr_full]}
   - {deneyler: [D5_25, D5_50, D5_100], modeller: [tfidf, berturk_full]}

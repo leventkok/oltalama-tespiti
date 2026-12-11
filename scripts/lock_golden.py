@@ -1,6 +1,9 @@
 """Altın test kilidi (kontrat: Dosya yapısı, altın test kilidi ve bölme).
 
-Gerçek veriyi etiket + kanal'a göre tabakalı olarak %60 altın test / %40 real_pool ayırır,
+Kontrat v1.3: gerçek oltalama mesajlarının TAMAMI altın teste girer (eğitim sentetik veri ve
+OLTA-TR ile yapılır; gerçek mesajlar yalnızca D6 çapraz doğrulamasında ve final modelde eğitimde kullanılır).
+Altın teste oltalama sayısının en fazla 1,5 katı kadar meşru mesaj girer, kalan meşrular real_pool'a gider.
+--olta-test-orani 1'den küçük verilirse eski davranış (tabakalı bölme) kullanılır.
 SHA-256 özetini configs/golden_sha256.txt dosyasına yazar.
 golden_test.jsonl zaten varsa ÇALIŞMAZ: altın test bir kez kilitlenir.
 
@@ -24,7 +27,8 @@ OZET = Path("configs/golden_sha256.txt")
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--input", nargs="+", required=True, help="gerçek kayıt dosyaları")
-    p.add_argument("--test-orani", type=float, default=0.60)
+    p.add_argument("--olta-test-orani", type=float, default=1.0,
+                   help="gerçek oltalamaların altın teste giden payı (v1.3 varsayılanı: hepsi)")
     p.add_argument("--mesru-kat", type=float, default=1.5,
                    help="altın teste girecek meşru sayısı en fazla oltalama × bu kat")
     a = p.parse_args()
@@ -51,8 +55,13 @@ def main():
     fazla = mesru[sinir:] if len(mesru) > sinir else []
     secili = olta + mesru[:sinir]
 
-    tabaka = [f"{k['etiket']}_{k['kanal']}" for k in secili]
-    test, havuz = train_test_split(secili, train_size=a.test_orani, stratify=tabaka, random_state=42)
+    if a.olta_test_orani >= 1.0:
+        test, havuz = secili, []
+    else:
+        tabaka = [f"{k['etiket']}_{k['kanal']}" for k in secili]
+        test, havuz = train_test_split(secili, train_size=a.olta_test_orani, stratify=tabaka,
+                                       random_state=42)
+    rnd.shuffle(test)
     havuz = havuz + fazla
 
     yaz_jsonl(test, ALTIN)

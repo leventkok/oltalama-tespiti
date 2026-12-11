@@ -36,6 +36,12 @@ results/   metrik JSON'ları, ozet.csv     predictions/  tahmin dosyaları     m
 | 5 | `python scripts/preprocess.py real --input data/raw/real/etiketleme.csv` → `python scripts/lock_golden.py --input data/interim/real.jsonl data/interim/uci_ham.jsonl data/interim/turkish_sms_ham.jsonl` |
 | 6 | `python scripts/preprocess.py synth` → `python scripts/dedupe.py --input data/interim/synth_clean.jsonl --karsi data/processed/golden_test.jsonl --out data/processed/synth_all.jsonl` → `python scripts/leak_test.py --gercek data/processed/real_pool.jsonl --sentetik data/processed/synth_all.jsonl` |
 | 7 | `python scripts/split.py` → `python scripts/validate.py data/processed/*.jsonl data/splits/*.jsonl` |
+| 8 | Gerçek tohumlu varyantlar (kontrat v1.3): `python scripts/tohum_senaryolari.py --input data/processed/golden_test.jsonl data/processed/real_pool.jsonl` → `python scripts/generate.py --tohum --varyant 5` → `python scripts/preprocess.py synth --raw-dir data/raw/synth_tohum --senaryolar data/tohum_scenarios.csv --id-onek TOH --out data/processed/synth_tohum.jsonl` |
+| 9 | `python scripts/kfold_hazirla.py` → D1cv / D6 katları (`data/splits/cv/`) ve `FINAL_train/val` |
+
+Kontrat v1.3 bölme kuralı: gerçek oltalama mesajlarının **tamamı** altın teste girer (`lock_golden.py` varsayılanı).
+Tohumlu varyantların kaynağı altın testte olduğu için `synth_tohum.jsonl` **yalnızca** D6 ve FINAL'de kullanılır;
+D2–D5'e, `synth_all.jsonl`'a veya `dedupe.py` girdisine karıştırılmaz.
 
 Notlar:
 - Dış setlerin sütun adlarını önce `pandas.read_csv(...).head()` ile kontrol edin. OLTA-TR'de görülen
@@ -51,12 +57,17 @@ Notlar:
 
 ```bash
 python src/run_experiments.py --modeller tfidf                  # klasik modeller, tüm deneyler (yerel)
-python src/run_experiments.py --deneyler D1,D2,D3,D4 --modeller berturk_full      # Colab T4
-python src/run_experiments.py --deneyler D1,D2,D3,D4 --modeller berturk_lora,xlmr_full
+python src/run_experiments.py --deneyler D2,D3,D4 --modeller berturk_full      # Colab T4
+python src/run_experiments.py --deneyler D2,D3,D4 --modeller berturk_lora,xlmr_full
 python src/run_experiments.py                                   # matrisin kalanı (D5 dahil)
 python src/explain.py --deney D3 --model berturk_full --n 0     # SHAP + LIME, altın testin tamamı
 python src/run_experiments.py --ozet                            # results/ozet.csv
+# Çapraz doğrulama (D1cv, D6) ve final model: Colab defterindeki ilgili hücreler
+python src/cv_ozet.py                                           # results/cv_ozet.csv
 ```
+
+FINAL modeli (`models/FINAL_berturk_full`) altın test dahil tüm gerçek verilerle eğitilir; demo uygulamasında
+bu model kullanılır. Altın test skoru geçersizdir; raporda bu modelin beklenen başarısı olarak D6 sonucu verilir.
 
 Colab'da: depoyu klonlayın, Drive'ı bağlayıp `data/` klasörünü kopyalayın, çalışma zamanını T4 GPU yapın.
 `run_experiments.py` sonucu olan kombinasyonları atladığı için oturum koparsa aynı komutu tekrar çalıştırın.

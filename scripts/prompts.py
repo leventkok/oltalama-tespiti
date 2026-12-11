@@ -93,3 +93,25 @@ def mesru_prompt(s: dict, n: int = 5) -> str:
         "- Şifre, kart bilgisi veya kimlik bilgisi isteme; gerçek kurumlar bunu mesajla istemez."
     )
     return govde + EK_JSONL.format(n=n, senaryo_id=s["senaryo_id"], etiket=0)
+
+
+def tohum_prompt(s: dict, n: int = 5) -> str:
+    """Gerçek bir mesajdan (tohum) aynı türde yeni varyantlar istenir (kontrat v1.3, D6 ve FINAL için).
+    Tohum mesaj altın testte olduğu için bu varyantlar D2–D5'e girmez."""
+    tur = "oltalama (dolandırıcılık)" if int(s["etiket"]) == 1 else "tamamen meşru"
+    kurum = (f"{s['kurum_adi']} ya da aynı sektörden başka bir kurum" if s.get("kurum_adi")
+             else "tohumdakiyle aynı türden bir gönderen")
+    tohum = (f"Konu: {s['tohum_konu']}\n" if s.get("tohum_konu") else "") + s["tohum_metin"]
+    govde = (
+        f"Aşağıda gerçek hayatta gönderilmiş, {tur} bir Türkçe {KANAL[s['kanal']]} mesajı var.\n\n"
+        f"--- TOHUM MESAJ ---\n{tohum}\n--- SON ---\n\n"
+        f"Bu mesajla aynı türden {n} yeni {KANAL[s['kanal']]} mesajı yaz.\n\n"
+        "- Amaç, taktik ve kanal aynı kalsın; cümleler, ayrıntılar, tutarlar ve tarihler farklı olsun.\n"
+        f"- Gönderen kurum: {kurum}.\n"
+        "- Tohum mesajın cümlelerini kopyalama; üç kelimeden uzun bir parçayı aynen tekrar etme.\n"
+        "- Uzunluk, yazım üslubu (Türkçe karakter kullanımı, yazım hataları, büyük/küçük harf) ve ton "
+        "tohum mesaja benzesin.\n"
+        "- Tohumda bağlantı varsa varyantlarda da [LINK] olsun; yoksa ekleme.\n\n"
+        "Kurallar:\n" + KURALLAR_ORTAK
+    )
+    return govde + EK_JSONL.format(n=n, senaryo_id=s["senaryo_id"], etiket=int(s["etiket"]))
