@@ -17,6 +17,11 @@ TAKMA_ADLAR = {
     "[IBAN]": "[HESAP]", "[KART NO]": "[HESAP]", "[HESAP NO]": "[HESAP]", "[KART]": "[HESAP]",
     "[TAKİP NO]": "[NUMARA]", "[SİPARİŞ NO]": "[NUMARA]", "[KOD]": "[NUMARA]", "[REFERANS NO]": "[NUMARA]",
     "[KURUM ADI]": "[KURUM]", "[ŞİRKET]": "[KURUM]", "[ŞİRKET ADI]": "[KURUM]", "[BANKA]": "[KURUM]", "[INSTITUTION]": "[KURUM]",
+    "[KURULUŞ]": "[KURUM]", "[KURULUŞ ADI]": "[KURUM]", "[COMPANY]": "[KURUM]", "[BANK NAME]": "[KURUM]", "[FİRMA]": "[KURUM]",
+    "[FİRMA ADI]": "[KURUM]", "[ŞİRKET/ORGANİZASYON ADI]": "[KURUM]", "[BANKANIZIN ADI]": "[KURUM]", "[PERAKENDE ŞİRKETİ]": "[KURUM]",
+    "[ÜNİVERSİTE ADI]": "[KURUM]", "[ÜRÜN ADI]": "[KURUM]", "[PROJE ADI]": "[KURUM]",
+    "[UNVAN]": "[AD]", "[ÜNVAN]": "[AD]", "[POZİSYON]": "[AD]", "[GÖREV]": "[AD]", "[İMZA]": "[AD]",
+    "[İLETİŞİM]": "[TELEFON]", "[İLETİŞİM BİLGİLERİ]": "[TELEFON]",
 }
 
 _EPOSTA = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
