@@ -1,6 +1,6 @@
 """Kontrat doğrulayıcısı. Bir dosya ancak bu betikten hatasız geçerse teslim edilir.
 
-Kullanım: python scripts/validate.py data/processed/synth_all.jsonl data/splits/D3_train.jsonl
+Kullanım: python scripts/validate.py data/processed/*.jsonl data/splits/*.jsonl
 Çıkış kodu: 0 = hepsi geçti, 1 = en az bir hata var.
 """
 import hashlib
@@ -45,15 +45,13 @@ def kontrol(yol):
             for kalip, ad in YASAK:
                 if re.search(kalip, metin, re.MULTILINE):
                     hatalar.append(f"{no}: {ad}")
-            if k.get("kaynak") in {"sentetik", "olta_tr"}:  # gerçek mesajlarda köşeli parantez içeriktir
+            if k.get("kaynak") in {"olta_tr", "turkphish_v2"}:  # gerçek mesajlarda köşeli parantez içeriktir
                 for yt in set(re.findall(r"\[[^\]]+\]", metin)) - YER_TUTUCULAR:
                     hatalar.append(f"{no}: izinsiz yer tutucu {yt}")
             if k.get("link_var") != ("[LINK]" in metin):
                 hatalar.append(f"{no}: link_var tutarsız")
             if k.get("etiket") == 0 and k.get("taktik") != "bilgilendirme":
                 hatalar.append(f"{no}: meşru kayıtta taktik 'bilgilendirme' olmalı")
-            if k.get("kaynak") == "sentetik" and not k.get("senaryo_id"):
-                hatalar.append(f"{no}: sentetik kayıtta senaryo_id yok")
             if k.get("kanal") == "sms" and k.get("konu"):
                 hatalar.append(f"{no}: SMS kaydında konu dolu")
             sayac[k.get("etiket")] += 1

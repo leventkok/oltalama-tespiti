@@ -1,4 +1,4 @@
-"""Veri kontratı v1.2 — tüm betiklerin ortak tanımları.
+"""Veri kontratı v2.0 — tüm betiklerin ortak tanımları.
 
 Bu dosyadaki değerler Veri Kontratı belgesiyle birebir aynıdır.
 Değişiklik önce belgede onaylanır, sonra burada güncellenir.
@@ -20,19 +20,19 @@ IZINLI = {
     "kanal": {"email", "sms"},
     "kurum": set(KURUMLAR) | {"diger"},
     "taktik": {"aciliyet", "odul", "korku_ceza", "otorite", "merak", "bilgilendirme", "bilinmiyor"},
-    "kaynak": {"gercek", "sentetik", "olta_tr", "uci_spam", "turkish_sms"},
-    "ureten_model": {"insan", "claude", "gemini", "grok", "chatgpt", "olta_tr"},
+    "kaynak": {"gercek", "olta_tr", "turkphish_v2", "uci_spam", "turkish_sms"},
+    "ureten_model": {"insan", "olta_tr", "turkphish_v2"},
     "uzunluk": {"kisa", "orta", "uzun"},
     "dil_kalitesi": {"temiz", "hafif_hatali", "bozuk", "bilinmiyor"},
     "ton": {"resmi", "yari_resmi", "samimi", "bilinmiyor"},
 }
 
 # "bilinmiyor" yalnızca dış kaynaklarda (olta_tr, uci_spam, turkish_sms) kullanılabilir.
-BILINMIYOR_IZINLI_KAYNAKLAR = {"olta_tr", "uci_spam", "turkish_sms"}
+BILINMIYOR_IZINLI_KAYNAKLAR = {"olta_tr", "turkphish_v2", "uci_spam", "turkish_sms"}
 
-YER_TUTUCULAR = {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]"}
+YER_TUTUCULAR = {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]"}
 
-ID_ONEK = {"gercek": "REAL", "sentetik": "SYN", "olta_tr": "OLTA",
+ID_ONEK = {"gercek": "REAL", "olta_tr": "OLTA", "turkphish_v2": "TPH",
            "uci_spam": "UCI", "turkish_sms": "SMS"}
 
 

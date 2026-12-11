@@ -1,19 +1,17 @@
 """Tüm kaynakları kontrat şemasına çevirir ve normalize eder.
 
 Alt komutlar:
-  synth  — data/raw/synth/** ham JSONL + scenarios.csv → sentetik kayıtlar
-           (gerçek tohumlu varyantlar: --raw-dir data/raw/synth_tohum --senaryolar data/tohum_scenarios.csv
-            --id-onek TOH --out data/processed/synth_tohum.jsonl)
-  table  — dış CSV/TSV/JSONL veri setleri (OLTA-TR, UCI, TurkishSMSCollection)
-  real   — Bircan'ın elle etiketlediği gerçek veri tablosu (CSV)
+  olta   — OLTA-TR phishing.csv + legitimate.csv → kontrat şeması (açık veri)
+  table  — diğer açık CSV setleri: turkphish_v2, uci_spam, turkish_sms → kontrat şeması
+  real   — elle etiketlenen gerçek veri tablosu (CSV) → yalnızca altın test ve gerçek meşru
 
 Atılan / sorunlu kayıtlar data/reports/temizlik_raporu.jsonl dosyasına yazılır.
 
 Örnekler:
-  python scripts/preprocess.py synth --out data/interim/synth_clean.jsonl
-  python scripts/preprocess.py table --input data/raw/olta_tr/olta_tr.csv --kaynak olta_tr \
-      --metin-sutun body --etiket-sutun label --pozitif phishing --konu-sutun subject --kanal email \
-      --out data/processed/olta_tr.jsonl
+  python scripts/preprocess.py olta --out data/processed/olta_tr.jsonl
+  python scripts/preprocess.py table --input data/raw/turkphish/turkphish_v2.csv --kaynak turkphish_v2 \
+      --metin-sutun icerik --etiket-sutun kategori --pozitif Oltalama --konu-sutun konu --kanal email \
+      --out data/processed/turkphish_v2.jsonl
   python scripts/preprocess.py table --input data/raw/uci/trspam.csv --kaynak uci_spam \
       --metin-sutun text --etiket-sutun classification --pozitif spam --kanal email \
       --spam-incelemeye --out data/interim/uci_ham.jsonl
@@ -53,39 +51,6 @@ def tablo_oku(yol):
 
 
 # ---------- sentetik ----------
-def synth(a):
-    with open(a.senaryolar, encoding="utf-8") as f:
-        senaryo = {s["senaryo_id"]: s for s in csv.DictReader(f)}
-    cikti, atilan, sayac = [], 0, 0
-    for dosya in sorted(Path(a.raw_dir).rglob("*.jsonl")):
-        for no, satir in enumerate(open(dosya, encoding="utf-8"), 1):
-            ham = json.loads(satir)
-            s = senaryo.get(ham["senaryo_id"])
-            kimlik = f"{dosya.name}:{no}"
-            if s is None:
-                raporla("sentetik", kimlik, "bilinmeyen_senaryo", ham.get("metin")); atilan += 1; continue
-            konu, metin, sorunlar = normalize(ham.get("konu"), ham.get("metin"), sentetik=True,
-                                              izinli=YER_TUTUCULAR)
-            if s["kanal"] == "sms":
-                konu = None
-                if len(metin) > 320:
-                    sorunlar.append("sms_cok_uzun")
-            if sorunlar:
-                raporla("sentetik", kimlik, ";".join(sorunlar), metin); atilan += 1; continue
-            etiket = int(ham["etiket"])
-            sayac += 1
-            cikti.append(kayit_olustur(
-                id=f"{a.id_onek}-{sayac:06d}", konu=konu, metin=metin, etiket=etiket, kanal=s["kanal"],
-                kurum=s["kurum"], taktik=s["taktik"] if etiket == 1 else "bilgilendirme",
-                mesaj_turu=ham.get("mesaj_turu") if etiket == 0 else None,
-                kaynak="sentetik", ureten_model=ham["ureten_model"], senaryo_id=s["senaryo_id"],
-                uzunluk=uzunluk_hesapla(metin, s["kanal"]), dil_kalitesi=s["dil_kalitesi"],
-                ton=s["ton"], link_var="[LINK]" in metin, elle_kontrol=False,
-                olusturma_tarihi=ham.get("olusturma_tarihi") or BUGUN, **{"not": None}))
-    yaz_jsonl(cikti, a.out)
-    print(f"sentetik: {len(cikti)} kayıt yazıldı, {atilan} kayıt atıldı → {a.out}")
-
-
 # ---------- dış veri setleri ----------
 def table(a):
     df = tablo_oku(a.input)
@@ -96,7 +61,7 @@ def table(a):
         etiket = 1 if str(r[a.etiket_sutun]).strip().lower() in pozitif else 0
         konu_ham = r[a.konu_sutun] if a.konu_sutun and pd.notna(r[a.konu_sutun]) else None
         metin_ham = str(r[a.metin_sutun]) if pd.notna(r[a.metin_sutun]) else ""
-        llm = a.kaynak == "olta_tr"
+        llm = a.kaynak in ("olta_tr", "turkphish_v2")
         konu, metin, sorunlar = normalize(konu_ham, metin_ham, sentetik=llm,
                                           izinli=YER_TUTUCULAR if llm else None)
         if sorunlar:
@@ -105,7 +70,8 @@ def table(a):
             id=f"{onek}-{len(cikti) + len(inceleme) + 1:06d}", konu=konu if a.kanal == "email" else None,
             metin=metin, etiket=etiket, kanal=a.kanal, kurum="diger",
             taktik="bilgilendirme" if etiket == 0 else "bilinmiyor", mesaj_turu=None,
-            kaynak=a.kaynak, ureten_model="olta_tr" if a.kaynak == "olta_tr" else "insan",
+            kaynak=a.kaynak,
+            ureten_model={"olta_tr": "olta_tr", "turkphish_v2": "turkphish_v2"}.get(a.kaynak, "insan"),
             senaryo_id=None, uzunluk=uzunluk_hesapla(metin, a.kanal), dil_kalitesi="bilinmiyor",
             ton="bilinmiyor", link_var="[LINK]" in metin, elle_kontrol=False,
             olusturma_tarihi=BUGUN, **{"not": None})
@@ -214,15 +180,10 @@ def main():
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
 
-    s = alt.add_parser("synth")
-    s.add_argument("--raw-dir", default="data/raw/synth")
-    s.add_argument("--senaryolar", default="data/scenarios.csv")
-    s.add_argument("--out", default="data/interim/synth_clean.jsonl")
-    s.add_argument("--id-onek", default="SYN", help="gerçek tohumlu varyantlar için TOH")
-
     t = alt.add_parser("table")
     t.add_argument("--input", required=True)
-    t.add_argument("--kaynak", required=True, choices=["olta_tr", "uci_spam", "turkish_sms"])
+    t.add_argument("--kaynak", required=True,
+                   choices=["olta_tr", "turkphish_v2", "uci_spam", "turkish_sms"])
     t.add_argument("--metin-sutun", required=True)
     t.add_argument("--etiket-sutun", required=True)
     t.add_argument("--pozitif", required=True, help="pozitif etiket değerleri, virgülle")
@@ -242,7 +203,7 @@ def main():
     r.add_argument("--out", default="data/interim/real.jsonl")
 
     a = p.parse_args()
-    {"synth": synth, "table": table, "olta": olta, "real": real}[a.komut](a)
+    {"table": table, "olta": olta, "real": real}[a.komut](a)
 
 
 if __name__ == "__main__":

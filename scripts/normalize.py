@@ -16,6 +16,7 @@ TAKMA_ADLAR = {
     "[İSİM]": "[AD]", "[ISIM]": "[AD]", "[NAME]": "[AD]", "[AD SOYAD]": "[AD]", "[MÜŞTERİ ADI]": "[AD]",
     "[IBAN]": "[HESAP]", "[KART NO]": "[HESAP]", "[HESAP NO]": "[HESAP]", "[KART]": "[HESAP]",
     "[TAKİP NO]": "[NUMARA]", "[SİPARİŞ NO]": "[NUMARA]", "[KOD]": "[NUMARA]", "[REFERANS NO]": "[NUMARA]",
+    "[KURUM ADI]": "[KURUM]", "[ŞİRKET]": "[KURUM]", "[ŞİRKET ADI]": "[KURUM]", "[BANKA]": "[KURUM]", "[INSTITUTION]": "[KURUM]",
 }
 
 _EPOSTA = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -90,7 +91,7 @@ def koseli_ifadeleri_duzelt(metin: str) -> str:
 
     def f(m):
         tam, ic = m.group(0), m.group(1).strip()
-        if tam in {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]"}:
+        if tam in {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]"}:
             return tam
         if _AD_BENZERI.fullmatch(ic):
             return "[AD]"

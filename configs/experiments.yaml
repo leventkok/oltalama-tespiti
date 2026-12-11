@@ -1,17 +1,12 @@
-# Deney matrisi (kontrat v1.3). run_experiments.py bu dosyayı okur; sonucu olan kombinasyonları atlar.
-# Gerçek oltalamaların tamamı altın testte. D2–D5 altın testte bir kez ölçülür.
-# D1cv (yalnız gerçek) ve D6 (sentetik + gerçek + gerçek tohumlu varyantlar) çapraz doğrulamadır:
-#   scripts/kfold_hazirla.py katları üretir, Colab defterindeki CV hücresi eğitir, src/cv_ozet.py özetler.
-# FINAL: her şeyle eğitilen uygulama modeli; altın test eğitimde olduğu için test skoru raporlanmaz.
+# Deney matrisi (kontrat v2.0). run_experiments.py bu dosyayı okur; sonucu olan kombinasyonları atlar.
+# Eğitim açık veri setlerinden; test kilitli gerçek altın testte. "Sentetikle eğit, gerçekle test et."
+# Kaynaklar arası genelleme (train olta → test turkphish vb.) Colab defterinde --test ile ayrıca ölçülür.
 altin_test: data/processed/golden_test.jsonl
 
 deneyler:
-  D2:     {train: data/splits/D2_train.jsonl,      val: data/splits/D2_val.jsonl}
-  D3:     {train: data/splits/D3_train.jsonl,      val: data/splits/D3_val.jsonl}
-  D4:     {train: data/splits/D4_train.jsonl,      val: data/splits/D4_val.jsonl}
-  D5_25:  {train: data/splits/D5_train_25.jsonl,   val: data/splits/D3_val.jsonl}
-  D5_50:  {train: data/splits/D5_train_50.jsonl,   val: data/splits/D3_val.jsonl}
-  D5_100: {train: data/splits/D5_train_100.jsonl,  val: data/splits/D3_val.jsonl}
+  E_olta:      {train: data/splits/olta_train.jsonl,      val: data/splits/olta_val.jsonl}
+  E_turkphish: {train: data/splits/turkphish_train.jsonl, val: data/splits/turkphish_val.jsonl}
+  E_birlesik:  {train: data/splits/birlesik_train.jsonl,  val: data/splits/birlesik_val.jsonl}
 
 modeller:
   tfidf:        {tip: tfidf}
@@ -20,5 +15,4 @@ modeller:
   xlmr_full:    {tip: transformer, model_name: xlm-roberta-base}
 
 matris:
-  - {deneyler: [D2, D3, D4], modeller: [tfidf, berturk_full, berturk_lora, xlmr_full]}
-  - {deneyler: [D5_25, D5_50, D5_100], modeller: [tfidf, berturk_full]}
+  - {deneyler: [E_olta, E_turkphish, E_birlesik], modeller: [tfidf, berturk_full, berturk_lora, xlmr_full]}
