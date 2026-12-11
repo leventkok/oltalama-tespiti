@@ -30,7 +30,8 @@ IZINLI = {
 # "bilinmiyor" yalnızca dış kaynaklarda (olta_tr, uci_spam, turkish_sms) kullanılabilir.
 BILINMIYOR_IZINLI_KAYNAKLAR = {"olta_tr", "turkphish_v2", "uci_spam", "turkish_sms"}
 
-YER_TUTUCULAR = {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]"}
+YER_TUTUCULAR = {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]",
+                 "[SAAT]", "[TARIH]", "[KOD]", "[SAYI]"}
 
 ID_ONEK = {"gercek": "REAL", "olta_tr": "OLTA", "turkphish_v2": "TPH",
            "uci_spam": "UCI", "turkish_sms": "SMS"}

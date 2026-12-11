@@ -37,6 +37,18 @@ _TELEFON = re.compile(
     r"|\b444[\s-]?\d{1,2}[\s-]?\d{2,3}(?:[\s-]?\d{2})?\b"
 )
 _NUMARA = re.compile(r"\b[A-Z]{0,3}\d{6,}[A-Z]{0,2}\b")
+_SAAT = re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")
+_AYLAR = (r"ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|"
+          r"ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik")
+_TARIH = re.compile(
+    r"\b\d{4}-\d{1,2}-\d{1,2}\b"
+    r"|\b\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?\b"
+    r"|\b(?:" + _AYLAR + r")[\s-]?\d{1,2}\b"
+    r"|\b\d{1,2}[\s-]?(?:" + _AYLAR + r")\b", re.IGNORECASE)
+# Alfanümerik kod (harf+rakam karışımı, ör. b002, abc123) — veri kaynağı parmak izi
+_KOD = re.compile(r"\b[a-zçğıöşü]+\d[a-zçğıöşü\d]*\b", re.IGNORECASE)
+# Çıplak sayı (tutar/ondalık/binlik dahil) — özgül değer genellenmez
+_SAYI = re.compile(r"\b\d+(?:[.,]\d+)*\b")
 
 _LLM_GIRIS = re.compile(r"^\s*(İşte|Tabii|Elbette|Aşağıda|Here is|Sure)\b[^\n]*\n+", re.IGNORECASE)
 _KONU_SATIRI = re.compile(r"^\s*(?:\*\*)?\s*Konu\s*:\s*(?:\*\*)?\s*(.+?)\s*(?:\n+|$)", re.IGNORECASE)
@@ -56,7 +68,11 @@ def yer_tutucu_uygula(metin: str) -> str:
     metin = _IBAN.sub("[HESAP]", metin)
     metin = _KART.sub("[HESAP]", metin)
     metin = _TELEFON.sub("[TELEFON]", metin)
+    metin = _SAAT.sub("[SAAT]", metin)
+    metin = _TARIH.sub("[TARIH]", metin)
     metin = _NUMARA.sub("[NUMARA]", metin)
+    metin = _KOD.sub("[KOD]", metin)
+    metin = _SAYI.sub("[SAYI]", metin)
     return metin
 
 
@@ -96,7 +112,8 @@ def koseli_ifadeleri_duzelt(metin: str) -> str:
 
     def f(m):
         tam, ic = m.group(0), m.group(1).strip()
-        if tam in {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]"}:
+        if tam in {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]",
+                   "[SAAT]", "[TARIH]", "[KOD]", "[SAYI]"}:
             return tam
         if _AD_BENZERI.fullmatch(ic):
             return "[AD]"
