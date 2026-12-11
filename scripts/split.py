@@ -19,6 +19,7 @@ from pathlib import Path
 
 from sklearn.model_selection import train_test_split
 
+from dedupe import anahtar
 from schema import oku_jsonl, yaz_jsonl
 
 SEED = 42
@@ -40,6 +41,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--olta", default="data/processed/olta_tr.jsonl")
     p.add_argument("--turkphish", default="data/processed/turkphish_v2.jsonl")
+    p.add_argument("--gercek-egitim", nargs="*", default=[],
+                   help="eğitim/doğrulama tarafına katılacak GERÇEK kayıt dosyaları (ör. haber "
+                        "derlemesi). Yalnızca E_birlesik'e girer; altın testle çakışanlar atılır.")
+    p.add_argument("--golden", default="data/processed/golden_test.jsonl",
+                   help="sızıntı denetimi için kilitli altın test (gercek-egitim bununla çakışamaz)")
     p.add_argument("--out-dir", default="data/splits")
     a = p.parse_args()
     out = Path(a.out_dir)
@@ -56,6 +62,24 @@ def main():
     if {"olta", "turkphish"} <= set(kaynaklar):
         d["birlesik_train"] = d["olta_train"] + d["turkphish_train"]
         d["birlesik_val"] = d["olta_val"] + d["turkphish_val"]
+
+    # Gerçek eğitim verisi (haber derlemesi vb.): YALNIZCA E_birlesik'e, altın testten ayrık.
+    ge = [k for yol in a.gercek_egitim if Path(yol).exists() for k in oku_jsonl(yol)]
+    if ge:
+        altin_anahtar = {anahtar(k["metin"]) for k in oku_jsonl(a.golden)} if Path(a.golden).exists() else set()
+        gorulen, tekil = set(altin_anahtar), []
+        for k in ge:  # altın testle VE kendi içinde çakışanları at (sızıntı önlenir)
+            h = anahtar(k["metin"])
+            if h not in gorulen:
+                gorulen.add(h); tekil.append(k)
+        atilan = len(ge) - len(tekil)
+        ge_tr, ge_val = tabakali(tekil) if len(tekil) >= 4 else (tekil, [])
+        d["gercek_egitim_train"], d["gercek_egitim_val"] = ge_tr, ge_val
+        if "birlesik_train" in d:
+            d["birlesik_train"] = d["birlesik_train"] + ge_tr
+            d["birlesik_val"] = d["birlesik_val"] + ge_val
+        print(f"gerçek eğitim: {len(tekil)} kayıt E_birlesik'e eklendi "
+              f"(altın test/çift kopya atılan: {atilan})")
 
     import random
     rnd = random.Random(SEED)
