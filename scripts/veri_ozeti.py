@@ -38,9 +38,19 @@ def oku(yol):
 
 
 def alan_degeri(kayit, alan):
-    """link_var yoksa (ham toplama formatı) metindeki [LINK] yer tutucusundan türetilir."""
+    """Eksik türetilmiş alanları (link_var, uzunluk) ham metinden hesaplar."""
+    metin = kayit.get("metin") or ""
     if alan == "link_var" and "link_var" not in kayit:
-        return "[LINK]" in (kayit.get("metin") or "")
+        return "[LINK]" in metin
+    if alan == "uzunluk" and not kayit.get("uzunluk"):
+        if kayit.get("kanal") == "sms":
+            return "kisa"
+        n = len(metin.split())
+        if n < 80:
+            return "kisa"
+        if n <= 200:
+            return "orta"
+        return "uzun"
     return kayit.get(alan)
 
 
@@ -58,6 +68,64 @@ def tablo(baslik, sayac, toplam):
         oran = n / toplam * 100 if toplam else 0.0
         satirlar.append(f"| {deger} | {n} | %{oran:.1f} |")
     satirlar.append("")
+    return satirlar
+
+
+def sinif_karsilastirma_tablosu(baslik, alan, olta, mesru):
+    c1 = Counter(deger_metni(alan, alan_degeri(k, alan)) for k in olta)
+    c0 = Counter(deger_metni(alan, alan_degeri(k, alan)) for k in mesru)
+    degerler = sorted(set(c1) | set(c0), key=lambda d: (-(c1[d] + c0[d]), d))
+    n1, n0 = len(olta), len(mesru)
+    satirlar = [
+        f"### {baslik}", "",
+        f"| Değer | Oltalama (n={n1}) | Oltalama % | Meşru (n={n0}) | Meşru % |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for d in degerler:
+        o1 = f"%{c1[d] / n1 * 100:.1f}" if n1 else "-"
+        o0 = f"%{c0[d] / n0 * 100:.1f}" if n0 else "-"
+        satirlar.append(f"| {d} | {c1[d]} | {o1} | {c0[d]} | {o0} |")
+    satirlar.append("")
+    return satirlar
+
+
+def uzunluk_ozet_tablosu(olta, mesru):
+    satirlar = [
+        "### Metin uzunluğu (karakter ve kelime)", "",
+        "| Sınıf | Kayıt | Ort. karakter | Min–Maks karakter | Ort. kelime | Min–Maks kelime |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for ad, grup in (("Oltalama (1)", olta), ("Meşru (0)", mesru)):
+        if not grup:
+            satirlar.append(f"| {ad} | 0 | - | - | - | - |")
+            continue
+        karakter = [len(k.get("metin") or "") for k in grup]
+        kelime = [len((k.get("metin") or "").split()) for k in grup]
+        satirlar.append(
+            f"| {ad} | {len(grup)} | {sum(karakter) / len(grup):.1f} | "
+            f"{min(karakter)}–{max(karakter)} | {sum(kelime) / len(grup):.1f} | "
+            f"{min(kelime)}–{max(kelime)} |"
+        )
+    satirlar.append("")
+    return satirlar
+
+
+def sinif_bazli_denetim(kayitlar):
+    olta = [k for k in kayitlar if k.get("etiket") == 1]
+    mesru = [k for k in kayitlar if k.get("etiket") == 0]
+    satirlar = [
+        "## Sınıf Bazlı Kısayol Denetimi (Oltalama vs Meşru)", "",
+        f"- Oltalama (`etiket == 1`): {len(olta)} kayıt",
+        f"- Meşru (`etiket == 0`): {len(mesru)} kayıt", "",
+    ]
+    for alan, baslik in (
+        ("link_var", "Link var mı"),
+        ("kurum", "Kurum"),
+        ("dil_kalitesi", "Dil kalitesi"),
+        ("uzunluk", "Uzunluk dağılımı"),
+    ):
+        satirlar += sinif_karsilastirma_tablosu(baslik, alan, olta, mesru)
+    satirlar += uzunluk_ozet_tablosu(olta, mesru)
     return satirlar
 
 
@@ -86,6 +154,8 @@ def main():
     for alan, baslik in DAGILIM_ALANLARI:
         sayac = Counter(deger_metni(alan, alan_degeri(k, alan)) for k in kayitlar)
         satirlar += tablo(baslik, sayac, toplam)
+
+    satirlar += sinif_bazli_denetim(kayitlar)
 
     metin = "\n".join(satirlar) + "\n"
     print(metin)
