@@ -38,8 +38,8 @@ def ozet():
     satirlar = []
     for yol in sorted(Path("results").glob("*.json")):
         r = json.loads(yol.read_text(encoding="utf-8"))
-        if r["deney"] in ("DUMAN", "FINAL") or "_k" in r["deney"]:
-            continue  # CV katları src/cv_ozet.py'de; FINAL'in altın test skoru geçersiz
+        if not r["deney"].startswith("E_"):
+            continue  # yalnızca açık-veri deneyleri; eski/duman/kaynaklar-arası sonuçları atla
         t = r["test"]
         satirlar.append(f"{r['deney']},{r['model']},{t['accuracy']:.4f},{t['precision']:.4f},"
                         f"{t['recall']:.4f},{t['f1']:.4f},{t['roc_auc'] or 0:.4f},{t['pr_auc'] or 0:.4f}")

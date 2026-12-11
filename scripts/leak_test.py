@@ -21,13 +21,13 @@ from schema import oku_jsonl
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--gercek", required=True)
-    p.add_argument("--sentetik", required=True)
+    p.add_argument("--sentetik", required=True, nargs="+")
     p.add_argument("--etiket", type=int, choices=[0, 1], default=None,
                    help="yalnızca bu sınıfta test et (ör. 0 = meşrular)")
     a = p.parse_args()
 
     g = oku_jsonl(a.gercek)
-    s = oku_jsonl(a.sentetik)
+    s = [k for yol in a.sentetik for k in oku_jsonl(yol)]
     if a.etiket is not None:
         g = [k for k in g if k["etiket"] == a.etiket]
         s = [k for k in s if k["etiket"] == a.etiket]

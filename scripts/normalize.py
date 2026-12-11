@@ -102,7 +102,9 @@ def koseli_ifadeleri_duzelt(metin: str) -> str:
             return "[AD]"
         if _BUTON_BENZERI.search(ic):
             return ic
-        return tam
+        # Bilinmeyen betimsel köşeli ifade (ör. [şirket içi portalınızdan...]): parantezi at, metni koru.
+        # Böylece validate.py'nin köşeli parantez denetimiyle tutarlı olur.
+        return ic
     return re.sub(r"\[([^\[\]\n]{1,160})\]", f, metin)
 
 

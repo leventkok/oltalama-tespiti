@@ -83,9 +83,10 @@ def main():
             "toplayan": "bulwark", "kaynak_tipi": "diger",
             "alinma_tarihi": str(k.get("date") or "")[:7] or None, "kanal": kanal,
             "konu": None, "metin": metin, "etiket": etiket, "kurum": "diger",
-            "taktik": "bilgilendirme" if etiket == 0 else "bilinmiyor", "mesaj_turu": None,
-            "dil_kalitesi": "bilinmiyor", "ton": "bilinmiyor", "emin_mi": emin,
-            "not": f"kaynak=Bulwark (SavienWalker/bulwark-bench-tr, CC BY 4.0); label={etiket_ham}"})
+            "taktik": "bilgilendirme" if etiket == 0 else "aciliyet", "mesaj_turu": None,
+            "dil_kalitesi": "hafif_hatali", "ton": "resmi", "emin_mi": emin,
+            "not": f"kaynak=Bulwark (SavienWalker/bulwark-bench-tr, CC BY 4.0); label={etiket_ham}; "
+                   "taktik/dil/ton otomatik varsayılan (dış set)"})
 
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
