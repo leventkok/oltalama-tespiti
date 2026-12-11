@@ -65,10 +65,26 @@ def cv_kalibre(y, p, k=5, tohum=42):
     }
 
 
+def bootstrap_ci(y, p, metrik, n=1000, tohum=42):
+    """Altın test küçük (n~57) → tek sayı oynak. %95 bootstrap güven aralığı."""
+    rng = np.random.default_rng(tohum)
+    skorlar = []
+    idx = np.arange(len(y))
+    for _ in range(n):
+        o = rng.choice(idx, len(idx), replace=True)
+        if len(set(y[o].tolist())) < 2:
+            continue
+        skorlar.append(metrik(y[o], p[o]))
+    if not skorlar:
+        return (float("nan"), float("nan"))
+    return (float(np.percentile(skorlar, 2.5)), float(np.percentile(skorlar, 97.5)))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--pred-dir", default="predictions")
     p.add_argument("--katlar", type=int, default=5)
+    p.add_argument("--bootstrap", type=int, default=1000, help="güven aralığı için yeniden örnekleme")
     a = p.parse_args()
 
     satirlar = []
@@ -84,21 +100,25 @@ def main():
         roc = roc_auc_score(y, pr)
         f1_05 = f1_score(y, (pr >= 0.5).astype(int), zero_division=0)
         cv = cv_kalibre(y, pr, a.katlar)
-        t_or = en_iyi_esik(y, pr)
-        f1_or = f1_score(y, (pr >= t_or).astype(int), zero_division=0)
-        satirlar.append((deney, model, pr_auc, roc, f1_05,
+        pa_ci = bootstrap_ci(y, pr, average_precision_score, a.bootstrap)
+        ro_ci = bootstrap_ci(y, pr, roc_auc_score, a.bootstrap)
+        satirlar.append((deney, model, pr_auc, pa_ci, roc, ro_ci, f1_05,
                          cv["f1"] if cv else float("nan"),
                          cv["precision"] if cv else float("nan"),
                          cv["recall"] if cv else float("nan"),
-                         f1_or))
+                         int(y.sum()), int(len(y))))
 
-    satirlar.sort(key=lambda r: r[2], reverse=True)  # PR-AUC'a göre
-    print("| Deney | Model | PR-AUC | ROC-AUC | F1@0.5 | F1(CV-kalibre) | Pr(CV) | Re(CV) | F1(oracle↑) |")
-    print("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
-    for d, m, pa, ro, f05, fcv, pcv, rcv, fo in satirlar:
-        print(f"| {d} | {m} | {pa:.3f} | {ro:.3f} | {f05:.3f} | {fcv:.3f} | {pcv:.3f} | {rcv:.3f} | {fo:.3f} |")
-    print("\nBİRİNCİL metrik: PR-AUC (eşikten bağımsız). F1(CV-kalibre) = sızıntısız, gerçekçi "
-          "dağıtım tahmini. F1(oracle) = iyimser üst sınır (tüm veride en iyi eşik).")
+    satirlar.sort(key=lambda r: r[4], reverse=True)  # ROC-AUC'a göre (base-rate'e daha dayanıklı)
+    print("| Deney | Model | PR-AUC [%95] | ROC-AUC [%95] | F1@0.5 | F1(CV) | Pr(CV) | Re(CV) |")
+    print("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for d, m, pa, pci, ro, rci, f05, fcv, pcv, rcv, npos, ntot in satirlar:
+        print(f"| {d} | {m} | {pa:.3f} [{pci[0]:.2f}–{pci[1]:.2f}] | {ro:.3f} [{rci[0]:.2f}–{rci[1]:.2f}] "
+              f"| {f05:.3f} | {fcv:.3f} | {pcv:.3f} | {rcv:.3f} |")
+    if satirlar:
+        print(f"\nAltın test: {satirlar[0][-2]} oltalama / {satirlar[0][-1]} toplam. "
+              "n küçük → geniş güven aralıkları. ROC-AUC'a göre sıralı (base-rate'e dayanıklı).")
+    print("BİRİNCİL: PR-AUC/ROC-AUC + %95 bootstrap GA. F1(CV)=sızıntısız kalibre eşik. "
+          "Dikkat: recall~1.0 + düşük precision = 'çoğuna oltalama de' trivial tuzağı, gerçek ayrım değil.")
 
 
 if __name__ == "__main__":
