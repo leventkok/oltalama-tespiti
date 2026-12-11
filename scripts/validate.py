@@ -45,8 +45,9 @@ def kontrol(yol):
             for kalip, ad in YASAK:
                 if re.search(kalip, metin, re.MULTILINE):
                     hatalar.append(f"{no}: {ad}")
-            for yt in set(re.findall(r"\[[^\]]+\]", metin)) - YER_TUTUCULAR:
-                hatalar.append(f"{no}: izinsiz yer tutucu {yt}")
+            if k.get("kaynak") in {"sentetik", "olta_tr"}:  # gerçek mesajlarda köşeli parantez içeriktir
+                for yt in set(re.findall(r"\[[^\]]+\]", metin)) - YER_TUTUCULAR:
+                    hatalar.append(f"{no}: izinsiz yer tutucu {yt}")
             if k.get("link_var") != ("[LINK]" in metin):
                 hatalar.append(f"{no}: link_var tutarsız")
             if k.get("etiket") == 0 and k.get("taktik") != "bilgilendirme":

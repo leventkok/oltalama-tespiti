@@ -94,8 +94,9 @@ def table(a):
         etiket = 1 if str(r[a.etiket_sutun]).strip().lower() in pozitif else 0
         konu_ham = r[a.konu_sutun] if a.konu_sutun and pd.notna(r[a.konu_sutun]) else None
         metin_ham = str(r[a.metin_sutun]) if pd.notna(r[a.metin_sutun]) else ""
-        konu, metin, sorunlar = normalize(konu_ham, metin_ham, sentetik=(a.kaynak == "olta_tr"),
-                                          izinli=YER_TUTUCULAR)
+        llm = a.kaynak == "olta_tr"
+        konu, metin, sorunlar = normalize(konu_ham, metin_ham, sentetik=llm,
+                                          izinli=YER_TUTUCULAR if llm else None)
         if sorunlar:
             raporla(a.kaynak, f"satir{i}", ";".join(sorunlar), metin); atilan += 1; continue
         kayit = kayit_olustur(
@@ -184,7 +185,9 @@ def real(a):
     cikti, atilan = [], 0
     for i, r in df.iterrows():
         g = {c: (r[c] if c in df.columns and pd.notna(r[c]) else None) for c in GERCEK_SUTUNLAR}
-        konu, metin, sorunlar = normalize(g["konu"], str(g["metin"] or ""), izinli=YER_TUTUCULAR)
+        # Gerçek mesajdaki köşeli parantezler ([Sistem Bildirimi] gibi) dolandırıcının kendi içeriğidir;
+        # izinsiz yer tutucu denetimi yalnızca LLM üretimi veride (sentetik, OLTA-TR) yapılır.
+        konu, metin, sorunlar = normalize(g["konu"], str(g["metin"] or ""), izinli=None)
         degerler = {"kanal": g["kanal"], "kurum": g["kurum"], "taktik": g["taktik"],
                     "dil_kalitesi": g["dil_kalitesi"], "ton": g["ton"]}
         for alan, deger in degerler.items():

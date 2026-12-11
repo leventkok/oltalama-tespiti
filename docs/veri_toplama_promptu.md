@@ -79,17 +79,26 @@ veya kargo ücreti talebi.
 etiket = 0 (meşru): Gerçek kurumdan gelen gerçek bildirim veya kampanya: sipariş/kargo bildirimi, fatura,
 ekstre, harcama bildirimi, randevu hatırlatma, şifre değişikliği onayı, kurumun resmi kampanya duyurusu.
 Gönderen resmi alan adından gelir ve mesajla şifre/kart bilgisi istemez.
-Hiçbirine girmeyen reklam spamlerini (bahis, yetişkin, rastgele ürün reklamı, kripto "pump" grupları)
-ALMA. Bunlar ne oltalama ne hedef kurum bildirimi.
+Yasa dışı bahis / casino SMS'leri ve sahte "yardım kampanyası" (hasta çocuk, valilik onaylı IBAN)
+mesajları ayrı bir gruptur: oltalama gibi etiketle (etiket 1) ama "emin_mi": "supheli" yaz ve "not"
+alanına "yasa_disi_bahis" ya da "yardim_kampanyasi" yaz. Her kampanyadan (ör. aynı site veya aynı
+casino) en fazla 2 tane al. Bunlar ana veri setine otomatik girmez; ekip ayrıca karar verecek.
+Diğer reklam spamlerini (yetişkin, rastgele ürün reklamı, kripto "pump" grupları) ALMA.
+Gmail'in spam klasörüne düşmüş GERÇEK marka e-postaları (DeFacto, A101, IKEA kampanyaları gibi)
+meşrudur (etiket 0); "kaynak_tipi": "gmail_spam" ile al. Bunlar değerli zor negatiflerdir.
 
 ## ADIMLAR
 Adım 0 — Erişim: E-postalarıma erişebileceğin bir bağlantın (ör. Gmail bağlayıcısı) var mı? Varsa
 söyle ve Adım 1'e geç. Yoksa "E-postaları kopyalayıp yapıştırarak ilerleyeceğiz" de ve Adım 3'e geç.
 
-Adım 1 — Spam klasörü (oltalama adayları). Gmail bunu 30 günde sildiği için önce burası:
-  in:spam
-Sonuçları 20'şerlik gruplar hâlinde oku. Her mesaj için: Türkçe mi, kural 2'ye uyuyor mu,
-oltalama mı, meşru mu, alınmayacak mı karar ver.
+Adım 1 — Spam klasörü (oltalama adayları). Gmail bunu 30 günde sildiği için önce burası.
+  ÖNEMLİ: Gmail bağlayıcıları güvenlik gereği spam klasörünü GÖREMEZ (arama boş döner). Bu yüzden
+  benden şunu iste: "Gmail'i tarayıcıda aç, sol menüden Spam klasörüne gir, Türkçe olan her
+  dolandırıcılık e-postasını aç; gönderen adresi, konu ve metni kopyalayıp buraya yapıştır."
+  Bana 5'erli gruplar hâlinde yapıştırmamı söyle. Her mesaj için: Türkçe mi, kural 2'ye uyuyor mu,
+  oltalama mı, meşru mu, alınmayacak mı karar ver.
+  Gelen kutusuna düşen oltalama çok nadirdir; oltalamanın büyük kısmı bu adımdan ve SMS'lerden
+  (Adım 3) gelecek. Bu iki adıma en çok zamanı ayır.
 
 Adım 2 — Gelen kutusu ve diğer klasörler. Şu aramaları sırayla yap; sonuç azsa newer_than:3y kullan:
   a) Filtreden kaçmış oltalama:
@@ -104,7 +113,8 @@ Adım 2 — Gelen kutusu ve diğer klasörler. Şu aramaları sırayla yap; sonu
      ekstre, kampanya, güvenlik bildirimi).
 
 Adım 3 — SMS ve elle yapıştırma. Benden telefonumdaki mesajları iste:
-  - Dolandırıcılık SMS'leri (kargo, "ödül", e-Devlet, banka, icra, bahis linkli olanlar) → oltalama
+  - Dolandırıcılık SMS'leri (kargo, "ödül", e-Devlet/trafik cezası, banka, icra, gümrük) → oltalama
+  - Yasa dışı bahis ve yardım kampanyası SMS'leri → etiketleme rehberindeki ayrı gruba göre
   - Banka, kargo, operatör, e-ticaret bilgilendirme SMS'leri → meşru
   Metni kopyalayıp yapıştırırsam olduğu gibi kullan. Ekran görüntüsü gönderirsem metni harfiyen
   yazıya dök. Gönderen numarası ya da başlığı (ör. "PTT", "TURKCELL", "+90 5xx") varsa "not"
