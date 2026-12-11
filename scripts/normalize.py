@@ -139,6 +139,10 @@ def normalize(konu, metin, sentetik=False, izinli=None):
         konu, metin, sorunlar = llm_izlerini_temizle(konu, metin)
         if sorunlar:
             return konu, metin, sorunlar
+    else:
+        # Gerçek veride de markdown kalıntısını temizle ([metin](url)→'metin [LINK]', **, #).
+        metin = markdown_linkleri_coz(metin)
+        metin = _MARKDOWN.sub("", metin)
     metin = yer_tutucu_uygula(metin)
     if sentetik:
         metin = koseli_ifadeleri_duzelt(metin)
