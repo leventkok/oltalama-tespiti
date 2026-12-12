@@ -20,9 +20,27 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 
 from dedupe import anahtar
-from schema import oku_jsonl, yaz_jsonl
+from schema import kayit_olustur, oku_jsonl, uzunluk_hesapla, yaz_jsonl
 
 SEED = 42
+
+
+def gercek_egitim_normalize(k, i):
+    """Dışarıdan gelen gerçek eğitim kaydını tam işlenmiş şemaya tamamlar (kaynak=gercek).
+    Böylece birlesik'e karışınca ve ayrı dosyada validate'ten temiz geçer; yarın eklenecek
+    gerçek mailler de aynı asgari alanlarla (metin, etiket, kanal...) uyumlu olur."""
+    metin = k["metin"]
+    kanal = k.get("kanal") or "sms"
+    taktik = k.get("taktik") or ("bilgilendirme" if int(k["etiket"]) == 0 else "aciliyet")
+    return kayit_olustur(
+        id=k.get("id") or f"REAL-EGT-{i:04d}",
+        konu=k.get("konu"), metin=metin, etiket=int(k["etiket"]),
+        kanal=kanal, kurum=k.get("kurum") or "diger", taktik=taktik,
+        mesaj_turu=k.get("mesaj_turu"), kaynak="gercek", ureten_model="insan",
+        senaryo_id=None, uzunluk=uzunluk_hesapla(metin, kanal),
+        dil_kalitesi=k.get("dil_kalitesi") or "hafif_hatali", ton=k.get("ton") or "resmi",
+        link_var=("[LINK]" in metin), elle_kontrol=None, olusturma_tarihi=None,
+        **{"not": k.get("not") or "gercek egitim (dis derleme)"})
 
 
 def tabakali(kayitlar, val_orani=0.15):
@@ -64,7 +82,8 @@ def main():
         d["birlesik_val"] = d["olta_val"] + d["turkphish_val"]
 
     # Gerçek eğitim verisi (haber derlemesi vb.): YALNIZCA E_birlesik'e, altın testten ayrık.
-    ge = [k for yol in a.gercek_egitim if Path(yol).exists() for k in oku_jsonl(yol)]
+    ham_ge = [k for yol in a.gercek_egitim if Path(yol).exists() for k in oku_jsonl(yol)]
+    ge = [gercek_egitim_normalize(k, i) for i, k in enumerate(ham_ge)]
     if ge:
         altin_anahtar = {anahtar(k["metin"]) for k in oku_jsonl(a.golden)} if Path(a.golden).exists() else set()
         gorulen, tekil = set(altin_anahtar), []
