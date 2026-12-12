@@ -56,6 +56,8 @@ def main():
     p.add_argument("--deneyler", default=None)
     p.add_argument("--modeller", default=None)
     p.add_argument("--ozet", action="store_true")
+    p.add_argument("--yeniden", action="store_true",
+                   help="mevcut sonuçları yok say, hepsini yeniden eğit (veri değişince)")
     a = p.parse_args()
     if a.ozet:
         return ozet()
@@ -69,7 +71,7 @@ def main():
                 if (filtre_d and deney not in filtre_d) or (filtre_m and model not in filtre_m):
                     continue
                 m = cfg["modeller"][model]
-                if sonuc_var(deney, model, m["tip"]):
+                if not a.yeniden and sonuc_var(deney, model, m["tip"]):
                     print(f"atlandı: {deney} {model}")
                     continue
                 k = komut(deney, cfg["deneyler"][deney], model, m, cfg["altin_test"])
