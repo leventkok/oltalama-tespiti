@@ -31,7 +31,7 @@ eğitimdeki metin işlemeyle (normalize.py) birebir aynı şekilde tahmin üreti
   "model": "tfidf_lr", "tahmin": 1, "olasilik": 0.87, "karar_skoru": 0.87,
   "normalize_metin": "...[LINK]...", "en_etkili_tokenlar": [],
   "aciklama_yontemi": null, "sure_ms": 12, "mod": "real",
-  "uyari": "Karar eşiği=0.43 (kalibre). ..."
+  "uyari": "Karar eşiği=0.66 (kalibre; gerçek değer meta.json'dan gelir). ..."
 }
 ```
 `olasilik` = P(oltalama), sınıf 1. `tahmin` = 1 (oltalama) eğer `olasilik >= eşik`.
