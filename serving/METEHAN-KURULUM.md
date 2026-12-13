@@ -1,51 +1,40 @@
-# Gerçek modeli bağlama — Mete için kurulum (tek sayfa)
+# Gerçek model API'si CANLI — Mete için (frontend bağlama)
 
-Senin demo API'n (`apps/api`) aynen dursun — bu `serving/` klasörü, gerçek modeli
-**HF Hub + ücretsiz CPU Space** üzerinden sunan, senin frontend'inin sözleşmesiyle
-**birebir aynı** ayrı bir servis. Frontend sadece Space adresini çağıracak.
+Model artık gerçek, canlı bir API'de çalışıyor (Render, ücretsiz). **Sen hiçbir şey
+kurmuyorsun** — sadece frontend'i bu adrese yönelt.
 
-## Akış
+## Canlı API
 ```
-Frontend  ─►  HF Space (serving/app.py, ücretsiz CPU)  ─►  model (HF Hub'dan)
+https://oltalama-tespiti-api.onrender.com
 ```
-- `olasilik` = P(oltalama), sınıf 1. `tahmin` = 1 eğer `olasilik >= eşik`.
-- **Karar eşiği sunucuda** (meta.json, kalibre). Sen eşikle uğraşmazsın.
-- Metin işleme (maskeleme) modelle birlikte repoda (`normalize.py`) — eğitimle birebir aynı.
+Uçlar senin sözleşmenle birebir aynı:
+- `GET  /health`  → `{"durum":"hazır","mod":"real","model":"tfidf_lr"}`
+- `GET  /models`
+- `POST /predict` → gövde: `{"kanal":"sms"|"email","konu":"..."?,"metin":"..."}`
+- `POST /compare`
+- `GET  /docs`    → Swagger (tarayıcıda deneyebilirsin)
 
-## Levent'in adımı (model yükleme — zaten yapıldı/yapılacak)
-Colab'da modeli HF Hub'a push eder → sana repo adını verir, ör. `leventkok/oltalama-tespiti-model`.
-Yeniden eğitimde **aynı repoya** push edilir; **token ve adres değişmez**, sen hiçbir şey yapmazsın
-(en fazla Space'i "Restart" edersin).
-
-## Senin adımların (bir kez, ~10 dk)
-1. huggingface.co → **New Space** → SDK: **Docker** → ücretsiz **CPU basic**.
-2. `serving/` içindeki dosyaları Space repo'suna koy: `app.py`, `adapter.py`, `Dockerfile`,
-   `requirements.txt`, `README.md`. (README'deki `---` başlık bloğu Space ayarı; kalsın.)
-3. Space → **Settings**:
-   - **Variables**: `MODEL_REPO_ID = leventkok/oltalama-tespiti-model`
-   - **Secrets**: `HF_TOKEN = hf_...` (modeli okuyabilen token; repo özelse zorunlu)
-4. Space otomatik derlenir. `GET /health` → `{"durum":"hazır"}` görünce hazır.
-   İlk açılış/uykudan sonra ilk istek ~30-60 sn (model yükleniyor), sonrası hızlı.
-5. Frontend'de API tabanını Space adresi yap: `https://<kullanıcı>-<space>.hf.space`
-   Uçlar aynı: `POST /predict`, `GET /models`, `GET /health`, `GET /docs`.
-
-## Yerelde deneme (istersen)
-```bash
-pip install -r serving/requirements.txt
-export MODEL_REPO_ID=leventkok/oltalama-tespiti-model
-export HF_TOKEN=hf_...
-uvicorn app:app --app-dir serving --port 8000
-# curl -X POST localhost:8000/predict -H "content-type: application/json" \
-#   -d '{"kanal":"sms","metin":"Hesabınız kapanmak üzere hemen doğrulayın https://x.tr"}'
+## /predict yanıtı (senin PredictionResponse'unla aynı)
+```json
+{"model":"tfidf_lr","tahmin":1,"olasilik":0.87,"karar_skoru":0.87,
+ "normalize_metin":"...[LINK]...","en_etkili_tokenlar":[],"aciklama_yontemi":null,
+ "sure_ms":12,"mod":"real","uyari":"Karar eşiği=0.66 (kalibre). ..."}
 ```
+`olasilik` = P(oltalama). `tahmin` = 1 (oltalama) eğer `olasilik >= eşik`. Eşik sunucuda.
 
-## Notlar
-- **Sunulan model: `tfidf_lr` (E_birlesik)** — torch gerektirmez, CPU'da anında, kararları
-  kalibreli (eşikle temiz evet/hayır verir). `scikit-learn` sürümünü Colab'dakiyle aynı sabitle
-  (push çıktısı yazdırır; `requirements.txt`).
-- Not: `berturk_lora` sıralama metriklerinde (PR-AUC/ROC-AUC) daha yüksek ve **raporun manşet
-  modeli**; ama olasılıkları doymuş olduğu için canlı tek-mesaj kararında kararsız. O yüzden
-  servis `tfidf_lr` ile, rapor berturk_lora sayılarıyla.
-- **XAI (v2):** Şimdilik `en_etkili_tokenlar` boş gelebilir; UI boş durumu zaten karşılıyor.
-  İleride `meta.json`'a SHAP∩LIME kelime→skor eklenince otomatik dolar.
-- **Ücret:** CPU basic ücretsiz, kart yok. "Donanım yükselt"e basmadıkça ücret çıkmaz.
+## Senin tek işin
+Frontend'de API tabanını bu adres yap (ör. `apps/web/.env`):
+```
+NEXT_PUBLIC_API_BASE=https://oltalama-tespiti-api.onrender.com
+```
+CORS açık (`*`), doğrudan çağırabilirsin. Mevcut demo akışın aynen çalışmalı.
+
+## Bilinmesi gerekenler
+- **Ücretsiz katman uyur:** ~15 dk istek gelmezse servis uykuya geçer; uykudan ilk
+  istek ~30-60 sn (soğuk başlatma), sonrası hızlı. Sunum/jüri öncesi bir istek atıp "ısıt".
+- **Model:** demo'da `tfidf_lr` (kalibreli kararlar, hızlı). `berturk_lora` sıralama
+  metriklerinde daha yüksek ve **raporun manşet modeli**; ama olasılıkları doymuş olduğu
+  için canlı tek-mesaj kararına uygun değil. Servis tfidf_lr ile, rapor berturk_lora ile.
+- **XAI (v2):** `en_etkili_tokenlar` şimdilik boş gelebilir; boş durumu UI zaten karşılıyor.
+- Yeniden eğitimde model aynı HF repo'ya push edilir; API otomatik aynı adreste kalır,
+  sen bir şey değiştirmezsin.
