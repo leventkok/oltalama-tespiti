@@ -104,6 +104,10 @@ def main():
 
     # Çeviri e-posta: %70 eğitim (E_birlesik'e) + %30 simetrik ikincil test (data/processed/ceviri_test.jsonl)
     ce = [k for yol in a.ceviri if Path(yol).exists() for k in oku_jsonl(yol)]
+    # oltalama/meşru dosyaları ayrı numaralandığı için id'ler çakışabilir → global tekil yap
+    for _i, _k in enumerate(ce):
+        _orig = _k.get("id", "")
+        _k["id"] = f"CEV-{_i:05d}-{_orig[4:]}" if _orig.startswith("CEV-") else f"CEV-{_i:05d}"
     if ce:
         altin_k = {anahtar(k["metin"]) for k in oku_jsonl(a.golden)} if Path(a.golden).exists() else set()
         gor, ctek = set(altin_k), []
