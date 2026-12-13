@@ -1,0 +1,93 @@
+"""Eğitilen modeli HF Hub'a yükler (Colab'da çalıştırın).
+
+Yüklenen repo, servisin ihtiyaç duyduğu HER ŞEYİ içerir:
+  model dosyaları + normalize.py + (tfidf ise) metin.py + meta.json (kalibre eşik dahil).
+
+Kullanım (Colab hücresi):
+    !cd /content/oltalama-tespiti && pip -q install huggingface_hub
+    from huggingface_hub import login; login()          # HF token (write) iste
+    import sys; sys.path.insert(0, "serving")
+    import push_to_hub
+    push_to_hub.calistir(
+        repo_id="leventkok/oltalama-tespiti-model",      # kendi kullanıcı adınla
+        model="E_birlesik_tfidf_lr",                      # veya "E_birlesik_berturk_lora"
+        ozel=True,                                        # özel repo
+    )
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+KOK = Path("/content/oltalama-tespiti")
+
+
+def _esik_hesapla(deney_etiket):
+    """calibrate.cv_kalibre ile sızıntısız, CV-ortalamalı karar eşiği."""
+    sys.path.insert(0, str(KOK / "src"))
+    from calibrate import cv_kalibre, oku
+    tahmin = KOK / "predictions" / f"{deney_etiket}.jsonl"
+    y, p = oku(tahmin)
+    sonuc = cv_kalibre(y, p)
+    return round(float(sonuc["esik_ort"]), 4) if sonuc else 0.5
+
+
+def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
+    from huggingface_hub import HfApi, create_repo
+    hazir = Path("/content/_model_paketi")
+    if hazir.exists():
+        shutil.rmtree(hazir)
+    hazir.mkdir(parents=True)
+
+    tfidf = "tfidf" in model
+    etiket = model.split("_", 1)[1]            # E_birlesik_tfidf_lr -> tfidf_lr
+    esik = _esik_hesapla(model)
+
+    # --- ortak dosyalar: normalize.py (eğitimdeki maskeleme) ---
+    shutil.copy(KOK / "scripts" / "normalize.py", hazir / "normalize.py")
+
+    if tfidf:
+        # tfidf: joblib + metin.py (unpickle için ŞART)
+        shutil.copy(KOK / "models" / f"{model}.joblib", hazir / "model.joblib")
+        shutil.copy(KOK / "src" / "metin.py", hazir / "metin.py")
+        model_type = "tfidf"
+        import sklearn
+        print("scikit-learn sürümü (requirements.txt'e bunu yaz):", sklearn.__version__)
+    else:
+        # transformer: LoRA ise birleştir, değilse doğrudan kopyala
+        model_type = "transformer"
+        kaynak = KOK / "models" / model
+        if "lora" in model:
+            import torch
+            from peft import PeftModel
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+            taban_adi = "dbmdz/bert-base-turkish-cased"
+            taban = AutoModelForSequenceClassification.from_pretrained(
+                taban_adi, num_labels=2, id2label={0: "mesru", 1: "oltalama"},
+                label2id={"mesru": 0, "oltalama": 1})
+            birlesik = PeftModel.from_pretrained(taban, str(kaynak)).merge_and_unload()
+            birlesik.save_pretrained(hazir)
+            AutoTokenizer.from_pretrained(str(kaynak)).save_pretrained(hazir)
+        else:
+            for dosya in kaynak.iterdir():
+                if dosya.is_file():
+                    shutil.copy(dosya, hazir / dosya.name)
+
+    meta = {
+        "model_type": model_type,
+        "deney": model.split("_tfidf")[0].split("_berturk")[0].split("_xlmr")[0],
+        "etiket": etiket,
+        "model_id": etiket,
+        "ad": f"{etiket} ({model})",
+        "esik": esik,
+        "max_len": max_len,
+        "xai_oltalama": {},   # ops.: ileride SHAP∩LIME kelime→skor eklenebilir
+    }
+    (hazir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("meta.json:", json.dumps(meta, ensure_ascii=False))
+
+    create_repo(repo_id, repo_type="model", private=ozel, exist_ok=True)
+    HfApi().upload_folder(folder_path=str(hazir), repo_id=repo_id, repo_type="model")
+    print(f"\n✅ Yüklendi → https://huggingface.co/{repo_id}")
+    print(f"   Space'te MODEL_REPO_ID = {repo_id}")
+    print(f"   Karar eşiği (kalibre) = {esik}")

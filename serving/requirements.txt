@@ -1,0 +1,13 @@
+# tfidf modeli için (varsayılan — torch gerekmez, hızlı ve hafif)
+fastapi
+uvicorn[standard]
+huggingface_hub>=0.23
+numpy
+joblib
+pydantic>=2
+# scikit-learn sürümünü Colab'dakiyle AYNI sabitle (push hücresi yazdırır), ör:
+scikit-learn==1.6.1
+#
+# berturk_lora / transformer modeline geçerseniz ek olarak şunları açın:
+# torch --index-url https://download.pytorch.org/whl/cpu
+# transformers>=4.44

@@ -1,0 +1,87 @@
+"""Gerçek model adapter — eğitimdeki metin işleme ile BİREBİR aynı.
+
+Akış: normalize(konu, metin) -> girdi_metni(konu, metin) -> model -> P(oltalama) -> eşik.
+
+Model klasörü (HF Hub'dan indirilen repo) şunları içerir:
+  - meta.json                 : model_type, esik, model_id, ad, max_len, (ops.) xai_oltalama
+  - normalize.py              : eğitimdeki maskeleme (TEK doğru kaynak, modelle birlikte sürümlenir)
+  - model.joblib              : tfidf modeli (model_type="tfidf") — metin.py gerektirir
+  - metin.py                  : tfidf pipeline'ının preprocessor'ı (joblib unpickle için ŞART)
+  - config.json/*.safetensors : transformer modeli (model_type="transformer")
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+
+def girdi_metni(konu, metin):
+    """src/data.py ile aynı: e-postada konu+metin, SMS'te yalnızca metin."""
+    return f"{konu}\n{metin}" if konu else metin
+
+
+class Adapter:
+    def __init__(self, model_dir):
+        self.dir = Path(model_dir)
+        # normalize.py ve (tfidf için) metin.py bu klasörden import edilir
+        if str(self.dir) not in sys.path:
+            sys.path.insert(0, str(self.dir))
+        self.meta = json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))
+        self.tip = self.meta["model_type"]
+        self.esik = float(self.meta.get("esik", 0.5))
+        self.max_len = int(self.meta.get("max_len", 256))
+        from normalize import normalize  # modelle birlikte gelen maskeleme
+        self._normalize = normalize
+        self._yukle()
+
+    def _yukle(self):
+        if self.tip == "tfidf":
+            import joblib
+            self.pipe = joblib.load(self.dir / "model.joblib")  # metin.turkce_kucuk gerekir
+        elif self.tip == "transformer":
+            import torch
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+            self.torch = torch
+            self.tok = AutoTokenizer.from_pretrained(str(self.dir))
+            self.model = AutoModelForSequenceClassification.from_pretrained(str(self.dir)).eval()
+        else:
+            raise ValueError(f"bilinmeyen model_type: {self.tip}")
+
+    def _olasilik(self, text):
+        if self.tip == "tfidf":
+            return float(self.pipe.predict_proba([text])[0, 1])
+        enc = self.tok(text, truncation=True, max_length=self.max_len, return_tensors="pt")
+        with self.torch.no_grad():
+            logits = self.model(**enc).logits
+        return float(self.torch.softmax(logits, dim=-1)[0, 1])
+
+    def tahmin_et(self, kanal, konu, metin):
+        t0 = time.perf_counter()
+        # Gerçek veri yolu: sentetik=False, izinli=None (preprocess.py real ile aynı)
+        konu_n, metin_n, _ = self._normalize(konu, metin)
+        if kanal != "email":
+            konu_n = None  # SMS'te konu modele verilmez
+        text = girdi_metni(konu_n, metin_n)
+        p = self._olasilik(text)
+        tahmin = 1 if p >= self.esik else 0
+        # Opsiyonel kelime vurgusu: meta'daki (model üzerinde önceden hesaplanmış) SHAP∩LIME
+        # oltalama sürükleyicilerinden mesajda GEÇENLER. Skor uydurulmaz; yoksa boş döner.
+        dusuk = text.casefold()
+        tokens = [
+            {"token": k, "skor": round(float(s), 3)}
+            for k, s in (self.meta.get("xai_oltalama") or {}).items()
+            if k in dusuk
+        ][:10]
+        return {
+            "model": self.meta.get("model_id", "gercek"),
+            "tahmin": tahmin,
+            "olasilik": round(p, 4),
+            "normalize_metin": text,
+            "en_etkili_tokenlar": tokens,
+            "aciklama_yontemi": "SHAP∩LIME (önceden hesaplanmış)" if tokens else None,
+            "sure_ms": max(1, round((time.perf_counter() - t0) * 1000)),
+            "mod": "real",
+            "karar_skoru": round(p, 4),
+            "uyari": (f"Karar eşiği={self.esik:.2f} (kalibre). "
+                      "Sonuç olasılıksal bir tahmindir, kesin güvenlik hükmü değildir."),
+        }
