@@ -70,6 +70,8 @@ def main():
     p.add_argument("--train", required=True)
     p.add_argument("--val", required=True)
     p.add_argument("--test", default="data/processed/golden_test.jsonl")
+    p.add_argument("--test2", default=None, help="ikinci test (ör. çeviri e-posta)")
+    p.add_argument("--test2-ad", default="ceviri")
     p.add_argument("--modeller", default="lr,svm,nb")
     a = p.parse_args()
 
@@ -77,6 +79,9 @@ def main():
     Xtr, ytr = xy(tr)
     Xva, yva = xy(va)
     Xte, yte = xy(te)
+    te2 = altin_test_yukle(a.test2) if a.test2 else None
+    if te2 is not None:
+        Xte2, yte2 = xy(te2)
 
     for ad in a.modeller.split(","):
         en_iyi = None
@@ -93,6 +98,13 @@ def main():
         etkili = lr_etkili_tokenlar(pipe, Xte) if ad == "lr" else None
         yaz_jsonl(tahmin_kayitlari(a.deney, model_adi, te, p_te, etkili),
                   f"predictions/{a.deney}_{model_adi}.jsonl")
+        if te2 is not None:
+            p_te2 = pipe.predict_proba(Xte2)[:, 1]
+            etkili2 = lr_etkili_tokenlar(pipe, Xte2) if ad == "lr" else None
+            ad2 = f"{model_adi}__{a.test2_ad}"
+            sonuc_yaz(a.deney, ad2, hesapla(yva, p_va), hesapla(yte2, p_te2), {"C": C})
+            yaz_jsonl(tahmin_kayitlari(a.deney, ad2, te2, p_te2, etkili2),
+                      f"predictions/{a.deney}_{ad2}.jsonl")
         Path("models").mkdir(exist_ok=True)
         joblib.dump(pipe, f"models/{a.deney}_{model_adi}.joblib")
 

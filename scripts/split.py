@@ -64,6 +64,8 @@ def main():
                         "derlemesi). Yalnızca E_birlesik'e girer; altın testle çakışanlar atılır.")
     p.add_argument("--golden", default="data/processed/golden_test.jsonl",
                    help="sızıntı denetimi için kilitli altın test (gercek-egitim bununla çakışamaz)")
+    p.add_argument("--ceviri", nargs="*", default=[],
+                   help="çeviri e-posta kayıtları (kaynak=ceviri); %70 eğitime, %30 simetrik ikincil teste")
     p.add_argument("--out-dir", default="data/splits")
     a = p.parse_args()
     out = Path(a.out_dir)
@@ -99,6 +101,26 @@ def main():
             d["birlesik_val"] = d["birlesik_val"] + ge_val
         print(f"gerçek eğitim: {len(tekil)} kayıt E_birlesik'e eklendi "
               f"(altın test/çift kopya atılan: {atilan})")
+
+    # Çeviri e-posta: %70 eğitim (E_birlesik'e) + %30 simetrik ikincil test (data/processed/ceviri_test.jsonl)
+    ce = [k for yol in a.ceviri if Path(yol).exists() for k in oku_jsonl(yol)]
+    if ce:
+        altin_k = {anahtar(k["metin"]) for k in oku_jsonl(a.golden)} if Path(a.golden).exists() else set()
+        gor, ctek = set(altin_k), []
+        for k in ce:
+            h = anahtar(k["metin"])
+            if h not in gor:
+                gor.add(h); ctek.append(k)
+        ce_train, ce_test = tabakali(ctek, val_orani=0.30)
+        Path("data/processed").mkdir(parents=True, exist_ok=True)
+        yaz_jsonl(ce_test, Path("data/processed/ceviri_test.jsonl"))
+        d["ceviri_train"] = ce_train
+        if "birlesik_train" in d:
+            d["birlesik_train"] = d["birlesik_train"] + ce_train
+        from collections import Counter as _C
+        ct = _C(k["etiket"] for k in ce_test)
+        print(f"çeviri: {len(ce_train)} eğitim (E_birlesik'e), {len(ce_test)} ikincil test "
+              f"[{ct[1]} oltalama / {ct[0]} meşru] → data/processed/ceviri_test.jsonl; atılan {len(ce)-len(ctek)}")
 
     import random
     rnd = random.Random(SEED)

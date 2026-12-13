@@ -23,8 +23,10 @@ def sonuc_var(deney, model, tip):
     return Path(f"results/{deney}_{model}.json").exists()
 
 
-def komut(deney, d, model, m, altin):
+def komut(deney, d, model, m, altin, test2=None, test2_ad="ceviri"):
     ortak = ["--deney", deney, "--train", d["train"], "--val", d["val"], "--test", altin]
+    if test2:
+        ortak += ["--test2", test2, "--test2-ad", test2_ad]
     if m["tip"] == "tfidf":
         return [sys.executable, "src/train_tfidf.py", *ortak]
     k = [sys.executable, "src/train_transformer.py", *ortak, "--etiket", model,
@@ -56,6 +58,8 @@ def main():
     p.add_argument("--deneyler", default=None)
     p.add_argument("--modeller", default=None)
     p.add_argument("--ozet", action="store_true")
+    p.add_argument("--test2", default=None, help="ikinci test dosyası (ör. çeviri e-posta)")
+    p.add_argument("--test2-ad", default="ceviri")
     p.add_argument("--yeniden", action="store_true",
                    help="mevcut sonuçları yok say, hepsini yeniden eğit (veri değişince)")
     a = p.parse_args()
@@ -74,7 +78,7 @@ def main():
                 if not a.yeniden and sonuc_var(deney, model, m["tip"]):
                     print(f"atlandı: {deney} {model}")
                     continue
-                k = komut(deney, cfg["deneyler"][deney], model, m, cfg["altin_test"])
+                k = komut(deney, cfg["deneyler"][deney], model, m, cfg["altin_test"], a.test2, a.test2_ad)
                 print(">>", " ".join(k))
                 subprocess.run(k, check=True)
     ozet()

@@ -96,28 +96,34 @@ def main():
         if len(set(y.tolist())) < 2:
             continue
         deney, model = ad.split("_", 2)[0] + "_" + ad.split("_")[1], ad.split("_", 2)[2]
+        tur = "ceviri" if model.endswith("__ceviri") else "gercek"
+        model = model.replace("__ceviri", "")
         pr_auc = average_precision_score(y, pr)
         roc = roc_auc_score(y, pr)
         f1_05 = f1_score(y, (pr >= 0.5).astype(int), zero_division=0)
         cv = cv_kalibre(y, pr, a.katlar)
         pa_ci = bootstrap_ci(y, pr, average_precision_score, a.bootstrap)
         ro_ci = bootstrap_ci(y, pr, roc_auc_score, a.bootstrap)
-        satirlar.append((deney, model, pr_auc, pa_ci, roc, ro_ci, f1_05,
+        satirlar.append((tur, deney, model, pr_auc, pa_ci, roc, ro_ci, f1_05,
                          cv["f1"] if cv else float("nan"),
                          cv["precision"] if cv else float("nan"),
                          cv["recall"] if cv else float("nan"),
                          int(y.sum()), int(len(y))))
 
-    satirlar.sort(key=lambda r: r[4], reverse=True)  # ROC-AUC'a göre (base-rate'e daha dayanıklı)
-    print("| Deney | Model | PR-AUC [%95] | ROC-AUC [%95] | F1@0.5 | F1(CV) | Pr(CV) | Re(CV) |")
-    print("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
-    for d, m, pa, pci, ro, rci, f05, fcv, pcv, rcv, npos, ntot in satirlar:
-        print(f"| {d} | {m} | {pa:.3f} [{pci[0]:.2f}–{pci[1]:.2f}] | {ro:.3f} [{rci[0]:.2f}–{rci[1]:.2f}] "
-              f"| {f05:.3f} | {fcv:.3f} | {pcv:.3f} | {rcv:.3f} |")
-    if satirlar:
-        print(f"\nAltın test: {satirlar[0][-2]} oltalama / {satirlar[0][-1]} toplam. "
-              "n küçük → geniş güven aralıkları. ROC-AUC'a göre sıralı (base-rate'e dayanıklı).")
-    print("BİRİNCİL: PR-AUC/ROC-AUC + %95 bootstrap GA. F1(CV)=sızıntısız kalibre eşik. "
+    def tablo(baslik, grup):
+        if not grup:
+            return
+        grup = sorted(grup, key=lambda r: r[5], reverse=True)  # ROC-AUC'a göre
+        print(f"\n### {baslik}  (test: {grup[0][-2]} oltalama / {grup[0][-1]} toplam)")
+        print("| Deney | Model | PR-AUC [%95] | ROC-AUC [%95] | F1@0.5 | F1(CV) | Pr(CV) | Re(CV) |")
+        print("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for tur, d, m, pa, pci, ro, rci, f05, fcv, pcv, rcv, npos, ntot in grup:
+            print(f"| {d} | {m} | {pa:.3f} [{pci[0]:.2f}–{pci[1]:.2f}] | {ro:.3f} [{rci[0]:.2f}–{rci[1]:.2f}] "
+                  f"| {f05:.3f} | {fcv:.3f} | {pcv:.3f} | {rcv:.3f} |")
+
+    tablo("BİRİNCİL — Yerli gerçek test (SMS ağırlıklı)", [r for r in satirlar if r[0] == "gercek"])
+    tablo("İKİNCİL — Çeviri e-posta testi (translationese; simetrik)", [r for r in satirlar if r[0] == "ceviri"])
+    print("\nBİRİNCİL metrik: PR-AUC/ROC-AUC + %95 bootstrap GA. F1(CV)=sızıntısız kalibre eşik. "
           "Dikkat: recall~1.0 + düşük precision = 'çoğuna oltalama de' trivial tuzağı, gerçek ayrım değil.")
 
 

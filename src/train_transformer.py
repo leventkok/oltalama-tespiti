@@ -57,6 +57,8 @@ def main():
     p.add_argument("--train", required=True)
     p.add_argument("--val", required=True)
     p.add_argument("--test", default="data/processed/golden_test.jsonl")
+    p.add_argument("--test2", default=None, help="ikinci test (ör. çeviri e-posta)")
+    p.add_argument("--test2-ad", default="ceviri")
     p.add_argument("--model-name", default="dbmdz/bert-base-turkish-cased")
     p.add_argument("--etiket", required=True, help="sonuç dosyalarındaki model adı, ör. berturk_full")
     p.add_argument("--lora", action="store_true")
@@ -86,6 +88,8 @@ def main():
 
     tr, va, te = oku_jsonl(a.train), oku_jsonl(a.val), altin_test_yukle(a.test)
     ds_tr, ds_va, ds_te = (veri_kumesi(x, tok, a.max_len) for x in (tr, va, te))
+    te2 = altin_test_yukle(a.test2) if a.test2 else None
+    ds_te2 = veri_kumesi(te2, tok, a.max_len) if te2 is not None else None
 
     def f1_hesapla(ep):
         pred = np.argmax(ep.predictions, axis=-1)
@@ -115,6 +119,12 @@ def main():
               {"model_name": a.model_name, "lora": a.lora, "lr": lr, "egitilebilir_param": egitilebilir,
                "toplam_param": toplam, "egitim_suresi_sn": sure, "seed": a.seed})
     yaz_jsonl(tahmin_kayitlari(a.deney, a.etiket, te, p_te), f"predictions/{a.deney}_{a.etiket}.jsonl")
+    if te2 is not None:
+        p_te2b = olasiliklar(trainer, ds_te2)
+        _, y_te2 = xy(te2)
+        ad2 = f"{a.etiket}__{a.test2_ad}"
+        sonuc_yaz(a.deney, ad2, hesapla(y_va, p_va), hesapla(y_te2, p_te2b), {"model_name": a.model_name})
+        yaz_jsonl(tahmin_kayitlari(a.deney, ad2, te2, p_te2b), f"predictions/{a.deney}_{ad2}.jsonl")
     trainer.save_model(cikti)
     tok.save_pretrained(cikti)
 
