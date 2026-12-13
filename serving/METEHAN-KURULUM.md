@@ -3,6 +3,22 @@
 Model artık gerçek, canlı bir API'de çalışıyor (Render, ücretsiz). **Sen hiçbir şey
 kurmuyorsun** — sadece frontend'i bu adrese yönelt.
 
+## Nasıl çalışıyor (anlaman gerekenler)
+- **Akış: Arayüz → Render'daki API → model.** Kullanıcı mesajı yazar, arayüz API'ye yollar,
+  API cevabı döner. Model Render'da çalışır; HF Hub yalnızca modelin durduğu depo.
+- **API bir mesajı şöyle işler (hepsi sunucuda, senin derdin değil):** ham metni *maskeler*
+  (link/telefon/e-posta → `[LINK]`/`[TELEFON]`/`[EPOSTA]`) → *modele* verir → *P(oltalama)*
+  olasılığını üretir → *kalibre eşikle* 0/1 karara çevirir. Sen ham mesajı yollarsın;
+  maskeleme + model + eşik işini API yapar.
+- **İki kanal var: `sms` ve `email`** (e-postada ayrıca `konu` yollayabilirsin). Model ikisini de bilir.
+- **Yanıtta işine yarayan iki alan:** `tahmin` (1=oltalama, 0=meşru) ve `olasilik`
+  (oltalama olma olasılığı, 0–1). Gerisi ek/bağlam bilgisi.
+- **Sunulan model `tfidf_lr`** (hızlı, kararları kalibreli). `berturk_lora` sıralama
+  metriklerinde daha yüksek ve **raporun manşet modeli**, ama olasılıkları doymuş olduğu
+  için canlı tek-mesaj kararına uygun değil — o yüzden servis tfidf_lr ile.
+- **Senin dünyan sadece frontend:** backend, model, eşik, deploy, token — hepsi hazır ve
+  çalışıyor. Sen yalnızca arayüzü bu API'ye bağlarsın.
+
 ## Canlı API
 ```
 https://oltalama-tespiti-api.onrender.com
