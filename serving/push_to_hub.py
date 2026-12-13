@@ -39,9 +39,17 @@ def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
         shutil.rmtree(hazir)
     hazir.mkdir(parents=True)
 
+    import re
+    m = re.match(r"(E_[a-z]+)_(.+)", model)    # E_birlesik_tfidf_lr -> ("E_birlesik", "tfidf_lr")
+    deney, etiket = m.group(1), m.group(2)
     tfidf = "tfidf" in model
-    etiket = model.split("_", 1)[1]            # E_birlesik_tfidf_lr -> tfidf_lr
-    esik = _esik_hesapla(model)
+
+    esik_kalibre = _esik_hesapla(model)
+    # Demo güvenliği: küçük yerli test + doymuş olasılıklar bazen uç eşik üretir (ör. 0.998),
+    # bu da canlı demoda saçma kararlara yol açar. Makul aralık dışındaysa 0.5'e düş.
+    esik = esik_kalibre if 0.2 <= esik_kalibre <= 0.8 else 0.5
+    if esik != esik_kalibre:
+        print(f"⚠ kalibre eşik {esik_kalibre} uç değerde; demo için eşik={esik} kullanılacak")
 
     # --- ortak dosyalar: normalize.py (eğitimdeki maskeleme) ---
     shutil.copy(KOK / "scripts" / "normalize.py", hazir / "normalize.py")
@@ -75,11 +83,12 @@ def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
 
     meta = {
         "model_type": model_type,
-        "deney": model.split("_tfidf")[0].split("_berturk")[0].split("_xlmr")[0],
+        "deney": deney,
         "etiket": etiket,
         "model_id": etiket,
-        "ad": f"{etiket} ({model})",
+        "ad": f"{etiket} ({deney})",
         "esik": esik,
+        "esik_kalibre": esik_kalibre,
         "max_len": max_len,
         "xai_oltalama": {},   # ops.: ileride SHAP∩LIME kelime→skor eklenebilir
     }
@@ -95,7 +104,9 @@ def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
     assert _r["olasilik"] is not None, "paket bozuk: olasılık üretilemedi"
 
     create_repo(repo_id, repo_type="model", private=ozel, exist_ok=True)
-    HfApi().upload_folder(folder_path=str(hazir), repo_id=repo_id, repo_type="model")
+    # delete_patterns=["*"]: repoyu önce temizle (model değişince eski dosyalar kalmasın)
+    HfApi().upload_folder(folder_path=str(hazir), repo_id=repo_id, repo_type="model",
+                          delete_patterns=["*"])
     print(f"\n✅ Yüklendi → https://huggingface.co/{repo_id}")
     print(f"   Space'te MODEL_REPO_ID = {repo_id}")
     print(f"   Karar eşiği (kalibre) = {esik}")

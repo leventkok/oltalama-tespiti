@@ -1,14 +1,13 @@
-# Varsayılan model: E_birlesik_berturk_lora (transformer) — en yüksek performans
+# Sunulan model: E_birlesik_tfidf_lr (kalibreli kararlar, torch gerekmez, CPU'da anında)
 fastapi
 uvicorn[standard]
 huggingface_hub>=0.23
 numpy
+joblib
 pydantic>=2
-transformers>=4.44
-torch
+# scikit-learn sürümünü Colab'dakiyle AYNI yap (push çıktısı yazdırır), ör:
+scikit-learn==1.6.1
 #
-# NOT: torch'un CPU sürümü yeterli ve hafiftir. HF Space Docker'da CPU wheel için
-# Dockerfile'da ayrı bir pip satırı var (aşağıdaki requirements'tan torch'u o çeker).
-#
-# tfidf modeline (hızlı, torch'suz) dönerseniz: transformers+torch satırlarını silip
-# şunları ekleyin → scikit-learn==<Colab sürümü> ve joblib
+# NOT: berturk_lora en yüksek AUC'ye sahip ama olasılıkları doymuş → canlı eşik kararı
+# için uygun değil. Rapor manşet sayıları berturk_lora; servis tfidf_lr. transformer'a
+# dönmek istenirse: scikit-learn/joblib yerine → transformers + (cpu) torch ekleyin.

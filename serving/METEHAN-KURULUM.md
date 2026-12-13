@@ -40,11 +40,12 @@ uvicorn app:app --app-dir serving --port 8000
 ```
 
 ## Notlar
-- **Varsayılan model: `berturk_lora` (E_birlesik)** — yerli gerçek testte en yüksek performans
-  (PR-AUC 0.66 / ROC-AUC 0.77, e-postada 0.97). `requirements.txt` + `Dockerfile` zaten
-  CPU torch + transformers kuruyor; ekstra bir şey yapmana gerek yok.
-- CPU'da tek mesaj ~1-2 sn; uykudan sonra ilk istek ~30-60 sn (440MB model yükleniyor).
-  Jüri/sunum öncesi bir istek atıp "ısıt". Anlık yanıt şartsa `tfidf_lr`'ye dönülebilir (torch'suz).
+- **Sunulan model: `tfidf_lr` (E_birlesik)** — torch gerektirmez, CPU'da anında, kararları
+  kalibreli (eşikle temiz evet/hayır verir). `scikit-learn` sürümünü Colab'dakiyle aynı sabitle
+  (push çıktısı yazdırır; `requirements.txt`).
+- Not: `berturk_lora` sıralama metriklerinde (PR-AUC/ROC-AUC) daha yüksek ve **raporun manşet
+  modeli**; ama olasılıkları doymuş olduğu için canlı tek-mesaj kararında kararsız. O yüzden
+  servis `tfidf_lr` ile, rapor berturk_lora sayılarıyla.
 - **XAI (v2):** Şimdilik `en_etkili_tokenlar` boş gelebilir; UI boş durumu zaten karşılıyor.
   İleride `meta.json`'a SHAP∩LIME kelime→skor eklenince otomatik dolar.
 - **Ücret:** CPU basic ücretsiz, kart yok. "Donanım yükselt"e basmadıkça ücret çıkmaz.

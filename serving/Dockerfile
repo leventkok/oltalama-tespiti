@@ -6,9 +6,9 @@ WORKDIR /app
 ENV HF_HOME=/app/.cache/huggingface
 
 COPY requirements.txt .
-# Önce torch'un CPU sürümünü kur (dev CUDA wheel'i inmesin); sonra kalan bağımlılıklar
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
- && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+# (berturk_lora/transformer sunacaksanız, requirements'a transformers ekleyip bu satırı açın:)
+# RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 
 COPY . .
 
