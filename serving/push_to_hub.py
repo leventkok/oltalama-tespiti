@@ -86,6 +86,14 @@ def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
     (hazir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print("meta.json:", json.dumps(meta, ensure_ascii=False))
 
+    # --- YÜKLEMEDEN ÖNCE yerelde doğrula (merge/paketleme bozuksa burada yakala) ---
+    sys.path.insert(0, str(KOK / "serving"))
+    from adapter import Adapter
+    _a = Adapter(str(hazir))
+    _r = _a.tahmin_et("sms", None, "ACİL! Hesabınız kapanmak üzere, hemen https://sahte.tr/giris doğrulayın")
+    print(f"yerel doğrulama → tahmin={_r['tahmin']} olasilik={_r['olasilik']} (oltalama beklenir)")
+    assert _r["olasilik"] is not None, "paket bozuk: olasılık üretilemedi"
+
     create_repo(repo_id, repo_type="model", private=ozel, exist_ok=True)
     HfApi().upload_folder(folder_path=str(hazir), repo_id=repo_id, repo_type="model")
     print(f"\n✅ Yüklendi → https://huggingface.co/{repo_id}")

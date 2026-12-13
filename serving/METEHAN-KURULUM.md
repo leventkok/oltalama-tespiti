@@ -40,10 +40,11 @@ uvicorn app:app --app-dir serving --port 8000
 ```
 
 ## Notlar
-- **Varsayılan model: `tfidf_lr`** — torch gerektirmez, CPU'da anında, Space hafif.
-  `scikit-learn` sürümünü Colab'dakiyle aynı sabitle (push çıktısı yazdırır; `requirements.txt`).
-- **Kaliteyi artırmak (opsiyonel):** Levent `berturk_lora` push ederse, `requirements.txt`'te
-  `torch` (cpu) + `transformers` satırlarını aç. Kod aynı; `meta.json` tipi otomatik anlar.
+- **Varsayılan model: `berturk_lora` (E_birlesik)** — yerli gerçek testte en yüksek performans
+  (PR-AUC 0.66 / ROC-AUC 0.77, e-postada 0.97). `requirements.txt` + `Dockerfile` zaten
+  CPU torch + transformers kuruyor; ekstra bir şey yapmana gerek yok.
+- CPU'da tek mesaj ~1-2 sn; uykudan sonra ilk istek ~30-60 sn (440MB model yükleniyor).
+  Jüri/sunum öncesi bir istek atıp "ısıt". Anlık yanıt şartsa `tfidf_lr`'ye dönülebilir (torch'suz).
 - **XAI (v2):** Şimdilik `en_etkili_tokenlar` boş gelebilir; UI boş durumu zaten karşılıyor.
   İleride `meta.json`'a SHAP∩LIME kelime→skor eklenince otomatik dolar.
 - **Ücret:** CPU basic ücretsiz, kart yok. "Donanım yükselt"e basmadıkça ücret çıkmaz.

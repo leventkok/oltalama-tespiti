@@ -1,13 +1,14 @@
-# tfidf modeli için (varsayılan — torch gerekmez, hızlı ve hafif)
+# Varsayılan model: E_birlesik_berturk_lora (transformer) — en yüksek performans
 fastapi
 uvicorn[standard]
 huggingface_hub>=0.23
 numpy
-joblib
 pydantic>=2
-# scikit-learn sürümünü Colab'dakiyle AYNI sabitle (push hücresi yazdırır), ör:
-scikit-learn==1.6.1
+transformers>=4.44
+torch
 #
-# berturk_lora / transformer modeline geçerseniz ek olarak şunları açın:
-# torch --index-url https://download.pytorch.org/whl/cpu
-# transformers>=4.44
+# NOT: torch'un CPU sürümü yeterli ve hafiftir. HF Space Docker'da CPU wheel için
+# Dockerfile'da ayrı bir pip satırı var (aşağıdaki requirements'tan torch'u o çeker).
+#
+# tfidf modeline (hızlı, torch'suz) dönerseniz: transformers+torch satırlarını silip
+# şunları ekleyin → scikit-learn==<Colab sürümü> ve joblib
