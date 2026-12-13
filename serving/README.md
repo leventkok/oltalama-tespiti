@@ -24,6 +24,7 @@ eğitimdeki metin işlemeyle (normalize.py) birebir aynı şekilde tahmin üreti
 ## Ortam değişkenleri (Space → Settings)
 - `MODEL_REPO_ID` (variable): HF model reposu, ör. `leventkok/oltalama-tespiti-model`
 - `HF_TOKEN` (secret): özel repo için okuma token'ı
+- `CORS_ORIGINS` (variable): Vercel production/preview origin'leri virgülle ayırarak yazın; ör. `https://oltalama-tespiti.vercel.app,http://localhost:3000`
 
 ## /predict örnek yanıt
 ```json

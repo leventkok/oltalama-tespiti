@@ -3,7 +3,18 @@
 import { useState } from "react";
 import { Activity, AlertTriangle, BarChart3, CheckCircle2, ChevronRight, FileSearch, LayoutDashboard, Menu, Moon, ShieldCheck, Sparkles, X } from "lucide-react";
 
-const apiBase = (process.env.NEXT_PUBLIC_API_BASE ?? "https://oltalama-tespiti-api.onrender.com").replace(/\/$/, "");
+const apiBase = (() => {
+  const fallback = "https://oltalama-tespiti-api.onrender.com";
+  const configured = (process.env.NEXT_PUBLIC_API_BASE ?? fallback).replace(/\/$/, "");
+  try {
+    const url = new URL(configured);
+    const allowed = url.protocol === "https:" && url.hostname === "oltalama-tespiti-api.onrender.com";
+    const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    return allowed || local ? configured : fallback;
+  } catch {
+    return fallback;
+  }
+})();
 
 type TokenImportance = { token: string; skor: number };
 type Result = { tahmin: 0 | 1; olasilik: number | null; normalize_metin: string; model: string; sure_ms: number | null; uyari: string; mod: "demo" | "real"; en_etkili_tokenlar?: TokenImportance[] };
@@ -47,14 +58,20 @@ export default function Home() {
   const [error, setError] = useState("");
 
   async function analyze() {
+    if (!message.trim()) { setError("Mesaj boş olamaz."); return; }
+    if (message.length > 10000) { setError("Mesaj 10.000 karakterden uzun olamaz."); return; }
     setError(""); setResult(null); setLoading(true);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(`${apiBase}/predict`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kanal: channel, konu: channel === "email" ? subject || null : null, metin: message }) });
-      const payload = await response.json();
+      const response = await fetch(`${apiBase}/predict`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kanal: channel, konu: channel === "email" ? subject || null : null, metin: message }), signal: controller.signal });
+      const raw = await response.text();
+      let payload: { detail?: string } & Partial<Result> = {};
+      try { payload = JSON.parse(raw); } catch { throw new Error("API geçerli bir yanıt döndürmedi."); }
       if (!response.ok) throw new Error(payload.detail ?? "Analiz yapılamadı.");
-      setResult(payload);
-    } catch (e) { setError(e instanceof Error ? e.message : "Sunucuya erişilemedi."); }
-    finally { setLoading(false); }
+      setResult(payload as Result);
+    } catch (e) { setError(e instanceof DOMException && e.name === "AbortError" ? "API yanıtı zaman aşımına uğradı." : e instanceof Error ? e.message : "Sunucuya erişilemedi."); }
+    finally { window.clearTimeout(timeout); setLoading(false); }
   }
 
   function useScenario(scenario: Scenario) {
@@ -95,7 +112,7 @@ function Scenarios({ onUse }: { onUse: (scenario: Scenario) => void }) {
   const [filter, setFilter] = useState<"all" | "email" | "sms">("all");
   const visible = demoScenarios.filter((scenario) => filter === "all" || scenario.kanal === filter);
   return <section>
-    <div className="scenario-intro panel"><div><p className="eyebrow">GÜVENLİ DEMO FIXTURE'LARI</p><h3>Oltalama senaryolarını keşfedin</h3><p className="scenario-description">Bu 20 mesaj yalnızca arayüz ve model entegrasyonunu denemek için üretilmiştir. Gerçek kişi, kurum veya alan adı içermez.</p></div><span className="tag amber">20 sentetik örnek</span></div>
+    <div className="scenario-intro panel"><div><p className="eyebrow">GÜVENLİ DEMO FIXTURELARI</p><h3>Oltalama senaryolarını keşfedin</h3><p className="scenario-description">Bu 20 mesaj yalnızca arayüz ve model entegrasyonunu denemek için üretilmiştir. Gerçek kişi, kurum veya alan adı içermez.</p></div><span className="tag amber">20 sentetik örnek</span></div>
     <div className="scenario-toolbar"><div className="segmented"><button className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>Tümü (20)</button><button className={filter === "email" ? "selected" : ""} onClick={() => setFilter("email")}>E-posta (10)</button><button className={filter === "sms" ? "selected" : ""} onClick={() => setFilter("sms")}>SMS (10)</button></div><span className="updated">Beklenen etiket: oltalama</span></div>
     <div className="scenario-grid">{visible.map((scenario) => <article className="scenario-card panel" key={scenario.id}><div className="scenario-card-head"><span className="scenario-id">{scenario.id}</span><span className="tag blue-tag">{scenario.kanal === "email" ? "E-posta" : "SMS"}</span></div><h3>{scenario.konu ?? "Mesaj senaryosu"}</h3><p className="scenario-meta">{scenario.kurum} · {scenario.taktik}</p><p className="scenario-text">{scenario.metin}</p><div className="reason-list"><small>OLAYDAKİ RİSK İŞARETLERİ</small>{scenario.nedenler.map((reason) => <span key={reason}><AlertTriangle size={13} />{reason}</span>)}</div><button className="primary full" onClick={() => onUse(scenario)}>Mesaj analizine aktar <ChevronRight size={16} /></button></article>)}</div>
     <div className="notice"><AlertTriangle size={16} /><span>Bu gerekçeler demo senaryosunun önceden tanımlanmış risk açıklamasıdır. Canlı API gerçek XAI tokenları döndürmezse model açıklaması uydurulmaz.</span></div>
