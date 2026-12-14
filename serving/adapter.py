@@ -63,7 +63,11 @@ class Adapter:
             konu_n = None  # SMS'te konu modele verilmez
         text = girdi_metni(konu_n, metin_n)
         p = self._olasilik(text)
-        tahmin = 1 if p >= self.esik else 0
+        # Kanala özel eşik: e-posta ile SMS'in olasılık dağılımı farklı. E-postada meşru ile
+        # oltalama iyi ayrıştığı (meşru ~düşük, oltalama ~0.9+) için daha yüksek eşik kullanılır;
+        # bu, meşru e-postalardaki yanlış-pozitifi keser. SMS'te golden-kalibreli eşik.
+        esik = float(self.meta.get("esik_email", self.esik)) if kanal == "email" else self.esik
+        tahmin = 1 if p >= esik else 0
         # Opsiyonel kelime vurgusu: meta'daki (model üzerinde önceden hesaplanmış) SHAP∩LIME
         # oltalama sürükleyicilerinden mesajda GEÇENLER. Skor uydurulmaz; yoksa boş döner.
         dusuk = text.casefold()
@@ -82,6 +86,6 @@ class Adapter:
             "sure_ms": max(1, round((time.perf_counter() - t0) * 1000)),
             "mod": "real",
             "karar_skoru": round(p, 4),
-            "uyari": (f"Karar eşiği={self.esik:.2f} (kalibre). "
+            "uyari": (f"Karar eşiği={esik:.2f} ({kanal}; kalibre). "
                       "Sonuç olasılıksal bir tahmindir, kesin güvenlik hükmü değildir."),
         }

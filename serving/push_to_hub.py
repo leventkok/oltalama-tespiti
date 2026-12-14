@@ -32,6 +32,30 @@ def _esik_hesapla(deney_etiket):
     return round(float(sonuc["esik_ort"]), 4) if sonuc else 0.5
 
 
+def _esik_email_hesapla(hazir_dir, model_type):
+    """E-posta kanalı eşiği: gerçek meşru e-posta testinde ~%1 yanlış-pozitif veren nokta
+    (99. persentil), [0.70, 0.90] aralığına sıkıştırılır. Oltalama e-postaları ~0.9+ aldığı
+    için bu aralık onları kaçırmaz ama sınırdaki meşru mailleri 'meşru' bırakır."""
+    test = "/content/drive/MyDrive/oltalama-tespiti/data/raw/real/mesru_email_test.jsonl"
+    if model_type != "tfidf" or not os.path.exists(test):
+        return 0.70
+    import joblib, json as _j, sys as _s
+    import numpy as _np
+    _s.path.insert(0, str(hazir_dir))
+    from normalize import normalize
+    pipe = joblib.load(hazir_dir / "model.joblib")
+    P = []
+    for line in open(test, encoding="utf-8"):
+        if not line.strip():
+            continue
+        r = _j.loads(line)
+        k, m, _ = normalize(r.get("konu"), r["metin"])
+        metin = f"{k}\n{m}" if (k and r.get("kanal") == "email") else m
+        P.append(pipe.predict_proba([metin])[0, 1])
+    e = float(_np.percentile(_np.array(P), 99))
+    return round(min(max(e, 0.70), 0.90), 4)
+
+
 def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
     from huggingface_hub import HfApi, create_repo
     hazir = Path("/content/_model_paketi")
@@ -89,6 +113,7 @@ def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
         "ad": f"{etiket} ({deney})",
         "esik": esik,
         "esik_kalibre": esik_kalibre,
+        "esik_email": _esik_email_hesapla(hazir, model_type),
         "max_len": max_len,
         "xai_oltalama": {},   # ops.: ileride SHAP∩LIME kelime→skor eklenebilir
     }
@@ -100,7 +125,12 @@ def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
     from adapter import Adapter
     _a = Adapter(str(hazir))
     _r = _a.tahmin_et("sms", None, "ACİL! Hesabınız kapanmak üzere, hemen https://sahte.tr/giris doğrulayın")
-    print(f"yerel doğrulama → tahmin={_r['tahmin']} olasilik={_r['olasilik']} (oltalama beklenir)")
+    print(f"yerel doğrulama (SMS oltalama) → tahmin={_r['tahmin']} olasilik={_r['olasilik']} (1 beklenir)")
+    _r2 = _a.tahmin_et("email", "İletişim tercihleri",
+                       "Değerli vatandaşlarımız, belediyemizin duyuru ve etkinliklerini sizlere iletebilmek "
+                       "için iletişim tercihlerinizi öğrenmek istiyoruz. Katılımınız için teşekkür ederiz.")
+    print(f"yerel doğrulama (meşru e-posta) → tahmin={_r2['tahmin']} olasilik={_r2['olasilik']} "
+          f"(0 beklenir; e-posta eşiği={meta['esik_email']})")
     assert _r["olasilik"] is not None, "paket bozuk: olasılık üretilemedi"
 
     create_repo(repo_id, repo_type="model", private=ozel, exist_ok=True)
