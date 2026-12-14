@@ -32,15 +32,19 @@ def gercek_egitim_normalize(k, i):
     metin = k["metin"]
     kanal = k.get("kanal") or "sms"
     taktik = k.get("taktik") or ("bilgilendirme" if int(k["etiket"]) == 0 else "aciliyet")
+    # Sentetik (şablonla üretilmiş) kayıtları dürüstçe "sentetik" etiketle; gerisi "gercek".
+    sentetik = k.get("kaynak") == "sentetik"
     return kayit_olustur(
         id=k.get("id") or f"REAL-EGT-{i:04d}",
         konu=k.get("konu"), metin=metin, etiket=int(k["etiket"]),
         kanal=kanal, kurum=k.get("kurum") or "diger", taktik=taktik,
-        mesaj_turu=k.get("mesaj_turu"), kaynak="gercek", ureten_model="insan",
+        mesaj_turu=k.get("mesaj_turu"),
+        kaynak="sentetik" if sentetik else "gercek",
+        ureten_model="sablon" if sentetik else "insan",
         senaryo_id=None, uzunluk=uzunluk_hesapla(metin, kanal),
         dil_kalitesi=k.get("dil_kalitesi") or "hafif_hatali", ton=k.get("ton") or "resmi",
         link_var=("[LINK]" in metin), elle_kontrol=None, olusturma_tarihi=None,
-        **{"not": k.get("not") or "gercek egitim (dis derleme)"})
+        **{"not": k.get("not") or ("sentetik odul-oltalama augmentasyonu" if sentetik else "gercek egitim (dis derleme)")})
 
 
 def tabakali(kayitlar, val_orani=0.15):
