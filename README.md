@@ -4,9 +4,11 @@ Bitirme projesi ve TÜBİTAK 2209-A. Ekip: Levent (model + XAI), Bircan (veri), 
 İkili sınıflandırma: **oltalama vs meşru** (Türkçe e-posta ve SMS). Tüm kurallar **Veri Kontratı ve Ortak
 Çalışma Belgesi (v2.0)**'ndedir; bu README komutları listeler.
 
-**Yöntem (v2.0):** Kendi sentetik oltalama verimizi üretmiyoruz. Eğitim, açık ve lisanslı veri setlerinden
-gelir; değerlendirme, gerçek mesajlardan oluşan kilitli bir altın testte yapılır — "açık veriyle eğit,
-gerçek veriyle test et". Eski sentetik-üretim yöntemi `arsiv/` altındadır.
+**Yöntem:** Eğitim; açık ve lisanslı veri setleri, maskelenmiş gerçek mesaj örnekleri (e-posta + telefon
+SMS'leri) ve az temsil edilen türleri kapatan **jenerik maskeli sentetik takviye** ile oluşturulur — gerçek
+kurum taklidi ve çalışan link YOK (markalar `[KURUM]`, linkler `[LINK]`). Değerlendirme, eğitimden tamamen
+ayrık test kümelerinde yapılır. Güncel sentetik üreticiler `scripts/augment/` altındadır; erken dönemdeki
+tamamen-sentetik üretim yöntemi `arsiv/` altındadır.
 
 ## Kurulum
 
@@ -27,6 +29,9 @@ Ham ve işlenmiş veri depoda değil, ortak Drive klasöründe durur.
 | UCI Turkish Spam V01 (id 530) | 826 Türkçe e-posta | Meşru/spam kaynağı | CC BY 4.0 |
 | Toplanan gerçek veri | Web + ekip derlemesi, gerçek oltalama/meşru | **Altın test** | kaynak başına atıf |
 | Bulwark (HF: SavienWalker/bulwark-bench-tr) | Gerçek gelen kutusu, Türkçe (bahis/spam hariç) | **Altın test** | CC BY 4.0 |
+| smishing-tr (GitHub: esadozkan/smishing-tr) | ~1.600 gerçek Türkçe smishing (Şikayetvar'dan, maskeli) + normal SMS | Eğitim + benchmark | **CC BY-NC 4.0** (akademik/ticari-olmayan) |
+| Gerçek telefon SMS | Ekip telefonlarından, maskeli (OCR) | Eğitim | kişisel — **depoya konmaz** |
+| Sentetik takviye | Jenerik maskeli (`scripts/augment/`) | Eğitim | üretilen |
 
 TurkishSMSCollection lisansı belirsiz olduğu için isteğe bağlı; kullanılırsa atıfla ve yalnızca meşru/spam
 tarafı için.
