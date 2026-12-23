@@ -35,8 +35,9 @@ def _esik_hesapla(deney_etiket):
 
 def _esik_email_hesapla(hazir_dir, model_type):
     """E-posta kanalı eşiği: gerçek meşru e-posta testinde ~%1 yanlış-pozitif veren nokta
-    (99. persentil), [0.70, 0.90] aralığına sıkıştırılır. Oltalama e-postaları ~0.9+ aldığı
-    için bu aralık onları kaçırmaz ama sınırdaki meşru mailleri 'meşru' bırakır."""
+    (99. persentil), [0.60, 0.90] aralığına sıkıştırılır. Eğitim verisi büyüdükçe skorlar
+    aşağı kaydığından taban 0.70 yerine 0.60: 0.60-0.70 arası oltalamayı da yakalar,
+    %99 persentil mantığı yanlış-pozitifi yine ~%1'de tutar."""
     test = "/content/drive/MyDrive/oltalama-tespiti/data/raw/real/mesru_email_test.jsonl"
     if model_type != "tfidf" or not os.path.exists(test):
         return 0.70
@@ -54,7 +55,7 @@ def _esik_email_hesapla(hazir_dir, model_type):
         metin = f"{k}\n{m}" if (k and r.get("kanal") == "email") else m
         P.append(pipe.predict_proba([metin])[0, 1])
     e = float(_np.percentile(_np.array(P), 99))
-    return round(min(max(e, 0.70), 0.90), 4)
+    return round(min(max(e, 0.60), 0.90), 4)
 
 
 def calistir(repo_id, model="E_birlesik_tfidf_lr", ozel=True, max_len=256):
