@@ -20,21 +20,21 @@ IZINLI = {
     "kanal": {"email", "sms"},
     "kurum": set(KURUMLAR) | {"diger"},
     "taktik": {"aciliyet", "odul", "korku_ceza", "otorite", "merak", "bilgilendirme", "bilinmiyor"},
-    "kaynak": {"gercek", "olta_tr", "turkphish_v2", "uci_spam", "turkish_sms", "ceviri"},
-    "ureten_model": {"insan", "olta_tr", "turkphish_v2", "ceviri"},
+    "kaynak": {"gercek", "olta_tr", "turkphish_v2", "uci_spam", "turkish_sms", "ceviri", "sentetik"},
+    "ureten_model": {"insan", "olta_tr", "turkphish_v2", "ceviri", "sablon"},
     "uzunluk": {"kisa", "orta", "uzun"},
     "dil_kalitesi": {"temiz", "hafif_hatali", "bozuk", "bilinmiyor"},
     "ton": {"resmi", "yari_resmi", "samimi", "bilinmiyor"},
 }
 
 # "bilinmiyor" yalnızca dış kaynaklarda (olta_tr, uci_spam, turkish_sms) kullanılabilir.
-BILINMIYOR_IZINLI_KAYNAKLAR = {"olta_tr", "turkphish_v2", "uci_spam", "turkish_sms", "ceviri"}
+BILINMIYOR_IZINLI_KAYNAKLAR = {"olta_tr", "turkphish_v2", "uci_spam", "turkish_sms", "ceviri", "sentetik"}
 
 YER_TUTUCULAR = {"[LINK]", "[TELEFON]", "[EPOSTA]", "[AD]", "[HESAP]", "[NUMARA]", "[KURUM]",
                  "[SAAT]", "[TARIH]", "[KOD]", "[SAYI]"}
 
 ID_ONEK = {"gercek": "REAL", "olta_tr": "OLTA", "turkphish_v2": "TPH",
-           "uci_spam": "UCI", "turkish_sms": "SMS", "ceviri": "CEV"}
+           "uci_spam": "UCI", "turkish_sms": "SMS", "ceviri": "CEV", "sentetik": "SENT"}
 
 
 def uzunluk_hesapla(metin: str, kanal: str) -> str:
